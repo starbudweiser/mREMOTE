@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>mREMOTE : maquettes et fonctions</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:13px/1.4 -apple-system,"SF Pro Text",system-ui,sans-serif;background:#0b0b0d;color:#e4dccb;padding:16px 20px 40px;-webkit-font-smoothing:antialiased}
+h1{font-size:20px;color:#f3ead8}h1 b,.brand b{color:var(--m,#f08a52)}
+button{font:inherit;cursor:pointer;border:0;color:inherit}
+.nav{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:12px 0}
+.seg{display:inline-flex;background:#232327;border-radius:999px;padding:3px}
+.seg button{background:none;padding:5px 14px;border-radius:999px}
+.seg button.on{background:#44444a;color:#f3ead8;font-weight:600}
+.opt{color:#a29c90;display:flex;gap:8px;align-items:center}.opt input{width:160px}
+#legend{color:#a29c90;margin-bottom:10px;max-width:1100px;min-height:36px}
+
+.win{--bg:#131316;--card:#1c1c1f;--side:#232327;--ctl:#2c2c31;--sel:#35353a;--line:#303035;--t:#e4dccb;--ts:#f3ead8;--t2:#a29c90;--acc:#0369a1;--on:#f3ead8;--at:#409cff;--ok:#30d158;--off:#a29c90;--m:#f08a52;
+ width:1100px;height:680px;background:var(--bg);color:var(--t);border:1px solid var(--line);overflow:hidden;display:grid;position:relative}
+.win[data-th=sable]{--bg:#ece3d0;--card:#f7f1e3;--side:#f7f1e3;--ctl:#e1d6bd;--sel:#dbcdae;--line:#d6c9ab;--t:#2b2619;--ts:#1c180e;--t2:#5c533d;--on:#fff;--at:#035a87;--ok:#276038;--off:#5c533d;--m:#b0480f}
+.lights{display:flex;gap:8px}.lights i{width:12px;height:12px;border-radius:50%}
+.lights i:nth-child(1){background:#ff5f57}.lights i:nth-child(2){background:#febc2e}.lights i:nth-child(3){background:#28c840}
+.brand{font-weight:700;font-size:17px;color:var(--ts)}
+.band{grid-column:1/3;height:52px;display:flex;align-items:center;gap:22px;padding:0 18px;background:var(--side);border-bottom:1px solid var(--line)}
+.side{background:var(--side);padding:14px;display:flex;flex-direction:column;gap:14px;overflow:hidden}
+.sidetop{display:flex;align-items:center;gap:18px;height:28px}
+.main{padding:16px 18px;display:flex;flex-direction:column;gap:12px;overflow:hidden;min-width:0}
+.title{display:flex;align-items:center;gap:8px}.title h2{font-size:18px;color:var(--ts);margin-right:auto}
+.btn{background:var(--ctl);color:var(--t);padding:7px 14px;border-radius:var(--r);min-width:108px;text-align:center;font-weight:500}
+.btn.pri{background:var(--acc);color:var(--on)}
+.h{font-size:11px;font-weight:600;color:var(--t2);margin-bottom:5px}
+.box{background:var(--bg);border-radius:var(--r);padding:10px 12px;border:1px solid var(--line)}
+.addr{font-size:19px;font-weight:650;color:var(--ts);font-variant-numeric:tabular-nums}
+.kv{display:flex;justify-content:space-between;padding:3px 0;gap:8px}.kv span{color:var(--t2)}.box.kv{padding:10px 12px;align-items:center}
+.ready{color:var(--ok)}
+.sw{width:34px;height:20px;border-radius:999px;background:var(--acc);position:relative;flex:none}.sw::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:#f3ead8;right:2px;top:2px}
+.field{display:flex;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:var(--rbox);padding:10px}
+.input{flex:1;background:var(--ctl);border-radius:var(--r);padding:7px 12px;color:var(--t2)}
+.tabs{display:flex;gap:4px;align-items:center}.tabs span{padding:5px 14px;border-radius:var(--r);color:var(--t2)}.tabs span.on{background:var(--sel);color:var(--ts);font-weight:600}
+.tabs em{margin-left:auto;font-style:normal;color:var(--t2);background:var(--ctl);border-radius:var(--r);padding:5px 12px;width:200px}
+.list{background:var(--card);border:1px solid var(--line);border-radius:var(--rbox);padding:6px;display:flex;flex-direction:column;gap:2px}
+.row{display:grid;grid-template-columns:34px 1fr 170px 110px 30px;gap:12px;align-items:center;padding:8px 10px;border-radius:var(--r)}
+.row.on{background:var(--sel)}
+.ico{width:34px;height:34px;border-radius:var(--r);background:var(--ctl);display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--ts)}
+.n{font-weight:600;color:var(--ts);white-space:nowrap}.s,.ip{font-size:12px;color:var(--t2);font-variant-numeric:tabular-nums}
+.st{font-size:12px;color:var(--off)}.st.ok{color:var(--ok)}
+.foot{margin-top:auto;display:flex;justify-content:space-between;color:var(--t2);font-size:12px}
+
+[data-d=socle]{--r:3px;--rbox:4px;grid-template-columns:270px 1fr;grid-template-rows:52px 1fr;border-radius:8px}
+[data-d=socle] .side{border-right:1px solid var(--line)}[data-d=socle] .sidetop{display:none}
+[data-d=mat],[data-d=round]{--r:8px;--rbox:12px;grid-template-columns:300px 1fr;grid-template-rows:1fr;border-radius:12px;padding:8px;gap:0}
+[data-d=mat] .band,[data-d=round] .band{display:none}
+[data-d=mat] .side,[data-d=round] .side{border-radius:13px;border:1px solid var(--line)}
+[data-d=mat] .input,[data-d=mat] .tabs span,[data-d=mat] .tabs em{border-radius:999px}
+[data-d=mat] .main,[data-d=round] .main{padding:10px 8px 6px 14px}
+[data-d=round]{--r:calc(var(--rr,12)*.75px);--rbox:calc(var(--rr,12)*1px)}
+[data-d=round] .side{border-radius:var(--rbox)}
+[data-d=round] .input,[data-d=round] .tabs span,[data-d=round] .tabs em,[data-d=round] .btn{border-radius:calc(var(--rr,12)*2px)}
+[data-d=round] .row .ico{border-radius:27%;color:#2a2967;background:#aeaef2}
+[data-d=round] .row:nth-child(2) .ico{background:#98d8e3;color:#164f5a}
+[data-d=round] .row:nth-child(3) .ico{background:#ffcf84;color:#734804}
+[data-d=round] .row:nth-child(4) .ico{background:#98e8ac;color:#165e28}
+[data-d=round] .row:nth-child(5) .ico{background:#dfacf8;color:#56286d}
+[data-d=round] .btn.pri,[data-d=round] .sw{background:#84c2ff;color:#043b73}
+[data-d=round] .st{justify-self:start;padding:3px 10px;border-radius:999px;background:var(--ctl)}
+[data-d=round] .st.ok{background:#20402a;color:#98e8ac}[data-d=round][data-th=sable] .st.ok{background:#bbe7b9;color:#165e28}
+
+#phonewrap{display:flex;gap:24px;margin-top:22px;align-items:flex-start}
+.win.phone{width:320px;height:600px;display:flex;flex-direction:column;border-radius:36px;padding:22px 14px;gap:10px}
+.phone .row{grid-template-columns:34px 1fr auto;gap:10px}.phone .field{flex-direction:column}.phone .input{padding:9px 12px}
+.phone .list{background:var(--card)}.phone .tabs em{display:none}
+.hide{display:none!important}
+#features{max-width:1100px}
+table{border-collapse:collapse;width:100%;margin-bottom:18px}th,td{text-align:left;padding:7px 10px;border-bottom:1px solid #303035;vertical-align:top}th{color:#a29c90;font-size:11px}
+h3{color:#f3ead8;margin:14px 0 6px;font-size:15px}ul{padding-left:18px}li{margin:3px 0}
+</style></head><body>
+<h1><b>m</b>REMOTE : ton RustDesk à toi (base 1.5.5)</h1>
+<div class="nav">
+ <span class="seg" id="view"><button data-v="socle" class="on">Socle standard</button><button data-v="mat">Flat Mat</button><button data-v="round">Flat Round</button><button data-v="feat">Fonctions</button></span>
+ <span class="seg" id="theme"><button data-v="sombre" class="on">Sombre</button><button data-v="sable">Sable</button></span>
+ <label class="opt" id="rad">Arrondis <input type="range" min="4" max="24" value="12"></label>
+</div>
+<div id="legend"></div>
+
+<div id="mock">
+<div class="win" data-d="socle" data-th="sombre">
+ <div class="band"><span class="lights"><i></i><i></i><i></i></span><span class="brand"><b>m</b>REMOTE</span></div>
+ <aside class="side">
+  <div class="sidetop"><span class="lights"><i></i><i></i><i></i></span><span class="brand"><b>m</b>REMOTE</span></div>
+  <div><div class="h">Cet appareil : MacBook de Stéphan</div><div class="box"><div class="s">Réseau local</div><div class="addr">192.168.1.24</div><div class="s">VPN</div><div class="addr">100.64.0.7</div></div></div>
+  <div><div class="h">Mot de passe à usage unique</div><div class="box kv"><b class="addr">k7q-m4x</b><span>renouveler ↻</span></div></div>
+  <div><div class="h">Quand on me contrôle</div><div class="box">
+   <div class="kv">Autoriser le contrôle <i class="sw"></i></div><div class="kv">Presse-papiers <i class="sw"></i></div><div class="kv">Fichiers <i class="sw"></i></div><div class="kv">Son <i class="sw"></i></div></div></div>
+  <div class="s" style="margin-top:auto">Aucun serveur extérieur. Les appareils se joignent par leur adresse.</div>
+ </aside>
+ <section class="main">
+  <div class="title"><h2>Appareils</h2><button class="btn">Ajouter</button><button class="btn">Réglages</button></div>
+  <div class="field"><div class="input">Adresse IP ou nom de machine</div><button class="btn">Fichiers</button><button class="btn">Terminal</button><button class="btn pri">Se connecter</button></div>
+  <div class="tabs"><span class="on">Récents</span><span>Favoris</span><span>Réseau local</span><em>Rechercher</em></div>
+  <div class="list">
+   <div class="row on"><i class="ico">Mac</i><div><div class="n">Mac Studio</div><div class="s">macOS · hier à 18:42</div></div><span class="ip">192.168.1.10</span><span class="st ok">● En ligne</span><span>⋯</span></div>
+   <div class="row"><i class="ico">Win</i><div><div class="n">PC du salon</div><div class="s">Windows 11 · lundi</div></div><span class="ip">192.168.1.31</span><span class="st ok">● En ligne</span><span>⋯</span></div>
+   <div class="row"><i class="ico">Lin</i><div><div class="n">Atelier Linux</div><div class="s">Ubuntu · 12 décembre</div></div><span class="ip">100.64.0.12</span><span class="st">○ Éteint</span><span>⋯</span></div>
+   <div class="row"><i class="ico">And</i><div><div class="n">Pixel 9</div><div class="s">Android 16 · 3 décembre</div></div><span class="ip">192.168.1.52</span><span class="st ok">● En ligne</span><span>⋯</span></div>
+   <div class="row"><i class="ico">Win</i><div><div class="n">Portable de Léa</div><div class="s">Windows 10 · novembre</div></div><span class="ip">100.64.0.21</span><span class="st">○ Éteint</span><span>⋯</span></div>
+  </div>
+  <div class="foot"><span>5 appareils, 3 en ligne</span><span><b class="ready">●</b> Prêt à recevoir sur le port 21118</span></div>
+ </section>
+</div>
+<div id="phonewrap">
+ <div class="win phone" data-d="socle" data-th="sombre">
+  <span class="brand"><b>m</b>REMOTE</span>
+  <div class="field"><div class="input">Adresse IP ou nom</div><button class="btn pri">Se connecter</button></div>
+  <div class="tabs"><span class="on">Récents</span><span>Favoris</span><span>Local</span></div>
+  <div class="list">
+   <div class="row on"><i class="ico">Mac</i><div><div class="n">Mac Studio</div><div class="s">192.168.1.10</div></div><span class="st ok">● En ligne</span></div>
+   <div class="row"><i class="ico">Win</i><div><div class="n">PC du salon</div><div class="s">192.168.1.31</div></div><span class="st ok">● En ligne</span></div>
+   <div class="row"><i class="ico">Lin</i><div><div class="n">Atelier Linux</div><div class="s">100.64.0.12</div></div><span class="st">○ Éteint</span></div>
+  </div>
+ </div>
+ <p style="max-width:420px;color:#a29c90">Version téléphone et tablette. Un iPhone ou un iPad peut contrôler les autres appareils, mais ne peut pas être contrôlé (iOS l'interdit). Un Android fait les deux.</p>
+</div>
+</div>
+
+<div id="features" class="hide">
+ <h3>Repris de RustDesk</h3>
+ <table><tr><th>Domaine</th><th>Fonctions</th></tr>
+  <tr><td>Écran à distance</td><td>Clavier, souris, plusieurs écrans, réglage qualité / fluidité, plein écran</td></tr>
+  <tr><td>Échanges</td><td>Transfert de fichiers, presse-papiers partagé, son, discussion écrite et appel vocal</td></tr>
+  <tr><td>Outils</td><td>Terminal distant, tunnel TCP, enregistrement des séances, réveil par le réseau, vue caméra</td></tr>
+  <tr><td>Sécurité</td><td>Mot de passe à usage unique ou permanent, droits par séance, double authentification, mode confidentialité (selon le système)</td></tr></table>
+ <h3>Ce que ta version change</h3>
+ <table><tr><th>Changement</th><th>Détail</th></tr>
+  <tr><td>Identité</td><td>Nom, icône, couleurs et design choisi dans les onglets</td></tr>
+  <tr><td>Réseau local et VPN seulement</td><td>Serveurs publics RustDesk coupés, accès par adresse IP et découverte locale activés d'office</td></tr>
+  <tr><td>Ajout : voyant En ligne / Éteint</td><td>RustDesk s'appuie sur son serveur pour le savoir ; ta version teste directement chaque adresse</td></tr>
+  <tr><td>Français</td><td>Langue par défaut</td></tr>
+  <tr><td>Retiré</td><td>Compte, connexion à un serveur Pro, carnet d'adresses en ligne, identifiant à 9 chiffres, avis de mise à jour officiel</td></tr></table>
+ <h3>À savoir avant de valider</h3>
+ <ul>
+  <li><b>Chiffrement :</b> sans serveur, RustDesk signale la connexion directe par IP comme non chiffrée. Le VPN la protège ; sur le réseau de la maison, elle circule en clair.</li>
+  <li><b>Découverte locale :</b> elle ne traverse pas le VPN. Hors de chez toi, on saisit l'adresse ou on passe par les favoris.</li>
+  <li><b>NAS sans écran :</b> rien à afficher. Il reste le terminal et les fichiers, si le NAS accepte le logiciel.</li>
+  <li><b>iPhone et iPad :</b> installation avec un compte développeur Apple.</li>
+  <li><b>Fabrication :</b> Mac, iOS et Android sur ce Mac (Flutter et vcpkg à installer) ; Windows et Linux par GitHub Actions.</li>
+  <li><b>Licence AGPL :</b> libre pour ton usage ; si tu distribues l'appli, il faut publier le code.</li>
+ </ul>
+</div>
+<script>
+const $=s=>document.querySelectorAll(s),wins=$('.win');
+const L={socle:'Socle standard : bandeau de 52 px, angles droits, dense.',mat:'Flat Mat : panneau posé, surfaces mates, champs en capsule.',round:'Flat Round : plus arrondi, tuiles et états en pastel. Curseur pour les arrondis.',feat:''};
+function view(v){$('#view button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));document.getElementById('features').classList.toggle('hide',v!=='feat');document.getElementById('mock').classList.toggle('hide',v==='feat');
+ if(v!=='feat')wins.forEach(w=>w.dataset.d=v);document.getElementById('rad').classList.toggle('hide',v!=='round');document.getElementById('legend').textContent=L[v]}
+function theme(t){$('#theme button').forEach(b=>b.classList.toggle('on',b.dataset.v===t));wins.forEach(w=>w.dataset.th=t)}
+$('#view button').forEach(b=>b.onclick=()=>view(b.dataset.v));$('#theme button').forEach(b=>b.onclick=()=>theme(b.dataset.v));
+document.querySelector('#rad input').oninput=e=>wins.forEach(w=>w.style.setProperty('--rr',e.target.value));
+const q=new URLSearchParams(location.search);view(q.get('v')||'socle');theme(q.get('t')||'sombre');
+</script></body></html>

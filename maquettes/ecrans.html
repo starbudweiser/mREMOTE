@@ -1,0 +1,113 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>mREMOTE : écrans détaillés</title><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:13px/1.4 -apple-system,"SF Pro Text",system-ui,sans-serif;background:#0b0b0d;color:#e4dccb;padding:16px 20px 40px;-webkit-font-smoothing:antialiased}
+h1{font-size:20px;color:#f3ead8}h1 b,.brand b{color:var(--m,#f08a52)}
+button{font:inherit;cursor:pointer;border:0;color:inherit}
+.nav{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:12px 0}
+.seg{display:inline-flex;background:#232327;border-radius:999px;padding:3px}
+.seg button{background:none;padding:5px 14px;border-radius:999px}
+.seg button.on{background:#44444a;color:#f3ead8;font-weight:600}
+.opt{color:#a29c90;display:flex;gap:8px;align-items:center}.opt input{width:160px}
+#legend{color:#a29c90;margin-bottom:10px;max-width:1100px;min-height:36px}
+
+.win{--bg:#131316;--card:#1c1c1f;--side:#232327;--ctl:#2c2c31;--sel:#35353a;--line:#303035;--t:#e4dccb;--ts:#f3ead8;--t2:#a29c90;--acc:#0369a1;--on:#f3ead8;--at:#409cff;--ok:#30d158;--off:#a29c90;--m:#f08a52;
+ width:1100px;height:680px;background:var(--bg);color:var(--t);border:1px solid var(--line);overflow:hidden;display:grid;position:relative}
+.win[data-th=sable]{--bg:#ece3d0;--card:#f7f1e3;--side:#f7f1e3;--ctl:#e1d6bd;--sel:#dbcdae;--line:#d6c9ab;--t:#2b2619;--ts:#1c180e;--t2:#5c533d;--on:#fff;--at:#035a87;--ok:#276038;--off:#5c533d;--m:#b0480f}
+.lights{display:flex;gap:8px}.lights i{width:12px;height:12px;border-radius:50%}
+.lights i:nth-child(1){background:#ff5f57}.lights i:nth-child(2){background:#febc2e}.lights i:nth-child(3){background:#28c840}
+.brand{font-weight:700;font-size:17px;color:var(--ts)}
+.band{grid-column:1/3;height:52px;display:flex;align-items:center;gap:22px;padding:0 18px;background:var(--side);border-bottom:1px solid var(--line)}
+.side{background:var(--side);padding:14px;display:flex;flex-direction:column;gap:14px;overflow:hidden}
+.sidetop{display:flex;align-items:center;gap:18px;height:28px}
+.main{padding:16px 18px;display:flex;flex-direction:column;gap:12px;overflow:hidden;min-width:0}
+.title{display:flex;align-items:center;gap:8px}.title h2{font-size:18px;color:var(--ts);margin-right:auto}
+.btn{background:var(--ctl);color:var(--t);padding:7px 14px;border-radius:var(--r);min-width:108px;text-align:center;font-weight:500}
+.btn.pri{background:var(--acc);color:var(--on)}
+.h{font-size:11px;font-weight:600;color:var(--t2);margin-bottom:5px}
+.box{background:var(--bg);border-radius:var(--r);padding:10px 12px;border:1px solid var(--line)}
+.addr{font-size:19px;font-weight:650;color:var(--ts);font-variant-numeric:tabular-nums}
+.kv{display:flex;justify-content:space-between;padding:3px 0;gap:8px}.kv span{color:var(--t2)}.box.kv{padding:10px 12px;align-items:center}
+.ready{color:var(--ok)}
+.sw{width:34px;height:20px;border-radius:999px;background:var(--acc);position:relative;flex:none}.sw::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:#f3ead8;right:2px;top:2px}
+.field{display:flex;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:var(--rbox);padding:10px}
+.input{flex:1;background:var(--ctl);border-radius:var(--r);padding:7px 12px;color:var(--t2)}
+.tabs{display:flex;gap:4px;align-items:center}.tabs span{padding:5px 14px;border-radius:var(--r);color:var(--t2)}.tabs span.on{background:var(--sel);color:var(--ts);font-weight:600}
+.tabs em{margin-left:auto;font-style:normal;color:var(--t2);background:var(--ctl);border-radius:var(--r);padding:5px 12px;width:200px}
+.list{background:var(--card);border:1px solid var(--line);border-radius:var(--rbox);padding:6px;display:flex;flex-direction:column;gap:2px}
+.row{display:grid;grid-template-columns:34px 1fr 170px 110px 30px;gap:12px;align-items:center;padding:8px 10px;border-radius:var(--r)}
+.row.on{background:var(--sel)}
+.ico{width:34px;height:34px;border-radius:var(--r);background:var(--ctl);display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--ts)}
+.n{font-weight:600;color:var(--ts);white-space:nowrap}.s,.ip{font-size:12px;color:var(--t2);font-variant-numeric:tabular-nums}
+.st{font-size:12px;color:var(--off)}.st.ok{color:var(--ok)}
+.foot{margin-top:auto;display:flex;justify-content:space-between;color:var(--t2);font-size:12px}
+
+[data-d=socle]{--r:3px;--rbox:4px;grid-template-columns:270px 1fr;grid-template-rows:52px 1fr;border-radius:8px}
+[data-d=socle] .side{border-right:1px solid var(--line)}[data-d=socle] .sidetop{display:none}
+[data-d=mat],[data-d=round]{--r:8px;--rbox:12px;grid-template-columns:300px 1fr;grid-template-rows:1fr;border-radius:12px;padding:8px;gap:0}
+[data-d=mat] .band,[data-d=round] .band{display:none}
+[data-d=mat] .side,[data-d=round] .side{border-radius:13px;border:1px solid var(--line)}
+[data-d=mat] .input,[data-d=mat] .tabs span,[data-d=mat] .tabs em{border-radius:999px}
+[data-d=mat] .main,[data-d=round] .main{padding:10px 8px 6px 14px}
+[data-d=round]{--r:calc(var(--rr,12)*.75px);--rbox:calc(var(--rr,12)*1px)}
+[data-d=round] .side{border-radius:var(--rbox)}
+[data-d=round] .input,[data-d=round] .tabs span,[data-d=round] .tabs em,[data-d=round] .btn{border-radius:calc(var(--rr,12)*2px)}
+[data-d=round] .row .ico{border-radius:27%;color:#2a2967;background:#aeaef2}
+[data-d=round] .row:nth-child(2) .ico{background:#98d8e3;color:#164f5a}
+[data-d=round] .row:nth-child(3) .ico{background:#ffcf84;color:#734804}
+[data-d=round] .row:nth-child(4) .ico{background:#98e8ac;color:#165e28}
+[data-d=round] .row:nth-child(5) .ico{background:#dfacf8;color:#56286d}
+[data-d=round] .btn.pri,[data-d=round] .sw{background:#84c2ff;color:#043b73}
+[data-d=round] .st{justify-self:start;padding:3px 10px;border-radius:999px;background:var(--ctl)}
+[data-d=round] .st.ok{background:#20402a;color:#98e8ac}[data-d=round][data-th=sable] .st.ok{background:#bbe7b9;color:#165e28}
+
+#phonewrap{display:flex;gap:24px;margin-top:22px;align-items:flex-start}
+.win.phone{width:320px;height:600px;display:flex;flex-direction:column;border-radius:36px;padding:22px 14px;gap:10px}
+.phone .row{grid-template-columns:34px 1fr auto;gap:10px}.phone .field{flex-direction:column}.phone .input{padding:9px 12px}
+.phone .list{background:var(--card)}.phone .tabs em{display:none}
+.hide{display:none!important}
+#features{max-width:1100px}
+table{border-collapse:collapse;width:100%;margin-bottom:18px}th,td{text-align:left;padding:7px 10px;border-bottom:1px solid #303035;vertical-align:top}th{color:#a29c90;font-size:11px}
+h3{color:#f3ead8;margin:14px 0 6px;font-size:15px}ul{padding-left:18px}li{margin:3px 0}
+
+#view{flex-wrap:wrap;border-radius:16px}#view button{white-space:nowrap}
+.win{border-radius:8px;display:flex;flex-direction:column;--r:3px;--rbox:4px;height:640px}
+.win .band{height:52px;flex:none}
+.content{flex:1;display:flex;flex-direction:column;gap:12px;padding:16px 18px;min-height:0;position:relative}
+.acts{display:flex;justify-content:flex-end;gap:8px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:12px}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center}
+.win[data-th=sable] .scrim{background:rgba(43,38,25,.24)}
+.sheet{width:520px;background:var(--side);border:1px solid var(--line);border-radius:8px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.sheet h3{margin:0;font-size:18px;color:var(--ts)}
+label.f{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--t2)}
+.sheet .input{flex:none}
+.wait{background:color-mix(in srgb,#fbbf24 24%,var(--card));border:1px solid var(--line);border-radius:4px;padding:12px}
+.prog{height:6px;border-radius:3px;background:var(--ctl);margin-top:8px;overflow:hidden}.prog i{display:block;height:100%;width:45%;background:var(--acc)}
+.screen{flex:1;background:var(--bg);display:grid;place-items:center;color:var(--t2);border:1px dashed var(--line)}
+.tb{display:flex;gap:6px;align-items:center}.tb .btn{min-width:96px;padding:5px 10px}.tb .sp{margin-right:auto;font-weight:600;color:var(--ts)}
+.two{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:8px;min-height:0}
+.fl{display:flex;justify-content:space-between;padding:6px 8px;border-radius:3px}.fl.on{background:var(--sel)}.fl span{color:var(--t2)}
+.term{flex:1;background:#0c0c0e;color:#e4dccb;font:12px/1.6 ui-monospace,Menlo,monospace;padding:14px;border-radius:4px;white-space:pre}
+.set{display:grid;grid-template-columns:200px 1fr;gap:16px;flex:1;min-height:0}
+.nv div{padding:7px 10px;border-radius:3px}.nv div.on{background:var(--sel);color:var(--ts);font-weight:600}
+.line{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}.line:last-child{border:0}
+.line small{display:block;color:var(--t2)}
+.sw.off{background:var(--ctl)}.sw.off::after{right:auto;left:2px}
+.menu{text-align:left;width:270px;background:var(--side);border:1px solid var(--line);border-radius:8px;padding:6px}
+.menu div{padding:5px 10px;border-radius:5px}.menu hr{border:0;border-top:1px solid var(--line);margin:5px 0}.menu .on{background:var(--sel)}.menu .d{color:var(--t2)}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
+.err{background:color-mix(in srgb,#ff453a 18%,var(--card));border:1px solid var(--line);border-radius:4px;padding:12px}
+.note{color:#a29c90;max-width:1100px;margin-bottom:10px;min-height:20px}
+</style></head><body>
+<h1><b>m</b>REMOTE : écrans détaillés (Socle standard)</h1>
+<div class="nav"><span class="seg" id="view"><button data-v="add" data-n="Feuille ouverte par « Ajouter ».">Ajouter</button><button data-v="pwd" data-n="Mot de passe, puis attente avec barre de progression.">Connexion</button><button data-v="err" data-n="Une erreur dit quoi faire.">Échec</button><button data-v="session" data-n="Fenêtre de contrôle : une barre, puis l'écran distant.">Séance</button><button data-v="files" data-n="Deux colonnes et la copie en cours.">Fichiers</button><button data-v="term" data-n="Terminal distant.">Terminal</button><button data-v="gen" data-n="Général.">Réglages</button><button data-v="sec" data-n="Qui peut entrer.">Sécurité</button><button data-v="net" data-n="Réseau local et VPN.">Réseau</button><button data-v="in" data-n="Ce que voit la machine contrôlée.">Demande reçue</button><button data-v="menu" data-n="Menu de l'icône monochrome.">Barre de menus</button><button data-v="perm" data-n="Les autorisations que macOS exige.">Premier lancement</button><button data-v="empty" data-n="Aucun appareil enregistré.">Vide</button></span><span class="seg" id="theme"><button data-v="sombre">Sombre</button><button data-v="sable">Sable</button></span></div>
+<div class="note" id="note"></div><section id="s-add" class="hide"><div class="win" data-th="sombre"><div class="band"><span class="lights"><i></i><i></i><i></i></span><span class="brand"><b>m</b>REMOTE</span></div><div class="content"><div class="title"><h2>Appareils</h2><button class="btn">Ajouter</button><button class="btn">Réglages</button></div><div class="scrim"><div class="sheet"><h3>Ajouter un appareil</h3><label class="f">Nom<div class="input">Mac Studio</div></label><label class="f">Adresse sur le réseau de la maison<div class="input">192.168.1.10</div></label><label class="f">Adresse VPN (facultative)<div class="input">100.64.0.12</div></label><div class="line">Ajouter aux favoris <i class="sw"></i></div><div class="acts"><button class="btn">Annuler</button><button class="btn pri">Ajouter</button></div></div></div></div></div></section><section id="s-pwd" class="hide"><div class="win" data-th="sombre"><div class="band"><span class="lights"><i></i><i></i><i></i></span><span class="brand"><b>m</b>REMOTE</span></div><div class="content"><div class="title"><h2>Appareils</h2><button class="btn">Ajouter</button><button class="btn">Réglages</button></div><div class="scrim"><div class="sheet"><h3>Mac Studio</h3><label class="f">Mot de passe affiché sur le Mac Studio<div class="input">••••••</div></label><div class="line">Mémoriser le mot de passe <i class="sw off"></i></div><div class="wait"><b>Connexion en cours</b><br>Vérification du mot de passe<div class="prog"><i></i></div></div><div class="acts"><button class="btn">Annuler</button><button class="btn pri">Se connecter</button></div></div></div></div></div></section><section id="s-err" class="hide"><div class="win" data-th="sombre"><div class="band"><span class="lights"><i></i><i></i><i></i></span><span class="brand"><b>m</b>REMOTE</span></div><div class="content"><div class="title"><h2>Appareils</h2><button class="btn">Ajouter</button><button class="btn">Réglages</button></div><div class="err"><b>Mac Studio ne répond pas</b><br>Vérifiez qu'il est allumé et que mREMOTE y est ouvert. Hors de chez vous, le VPN doit être actif.<div class="acts" style="margin-top:8px"><button class="btn">Fermer</button><button class="btn">Réveiller</button><button class="btn pri">Réessayer</button></div></div></div></div></section><section id="s-session" class="hide"><div class="win" data-th="sombre"><div class="band"><span class="lights"><i></i><i></i><i></i></span><span class="brand"><b>m</b>REMOTE</span></div><div class="content"><div class="tb"><span class="sp">Mac Studio · 192.168.1.10 · 12 ms</span><button class="btn">Écran 1</button><button class="btn">Qualité</button><button class="btn">Clavier</button><button class="btn">Fichiers</button><button class="btn">Discussion</button><button class="btn">Enregistrer</button><button class="btn">Terminer</button></div><div class="screen">Écran distant</div></div></div></section><section id="s-files" class="hide"><div class="win" data-th="sombre"><div class="band"><span class="lights"><i></i><i></i><i></i></span><span class="brand"><b>m</b>REMOTE</span></div><div class="content"><div class="title"><h2>Fichiers · Mac Studio</h2></div><div class="two"><div class="panel"><div class="h">Ce Mac · Documents</div><div class="fl">Factures<span>dossier</span></div><div class="fl">devis.pdf<span>240 Ko</span></div><div class="fl on">photos.zip<span>1,2 Go</span></div></div><div class="panel"><div class="h">Mac Studio · Téléchargements</div><div class="fl">Archives<span>dossier</span></div><div class="fl">notes.txt<span>4 Ko</span></div></div></div><div class="wait"><b>Copie de photos.zip</b> · 540 Mo sur 1,2 Go<div class="prog"><i></i></div></div><div class="acts"><button class="btn">Arrêter</button><button class="btn">Recevoir</button><button class="btn pri">Envoyer</button></div></div></div></section><section id="s-term" class="hide"><div class="win" data-th="sombre"><div class="band"><span class="lights"><i></i><i></i><i></i></span><span class="brand"><b>m</b>REMOTE</span></div><div class="content"><div class="title"><h2>Terminal · Atelier Linux</h2><button class="btn">Fermer</button></div><div class="term">stephan@atelier:~$ uptime
+ 19:42:10 up 3 days,  4:12,  load average: 0.10, 0.08, 0.05
+stephan@atelier:~$ ▌</div></div></div></section><section id="s-gen" class="hide"><div class="win" data-th="sombre"><div class="band"><span class="lights"><i></i><i></i><i></i></span><span class="brand"><b>m</b>REMOTE</span></div><div class="content"><div class="title"><h2>Réglages</h2><button class="btn pri">Terminé</button></div><div class="set"><div class="nv"><div class="on">Général</div><div class="">Sécurité</div><div class="">Réseau</div><div class="">Affichage</div><div class="">À propos</div></div><div class="panel"><div class="line"><div>Langue<small></small></div><span class="btn">Français</span></div><div class="line"><div>Apparence<small></small></div><span class="tabs"><span class="on">Sombre</span><span>Sable</span><span>Auto</span></span></div><div class="line"><div>Ouvrir au démarrage<small>Le Mac reste joignable après un redémarrage.</small></div><i class="sw"></i></div><div class="line"><div>Icône dans la barre de menus<small></small></div><i class="sw"></i></div><div class="line"><div>Dossier des enregistrements<small>~/Movies/mREMOTE</small></div><span class="btn">Choisir</span></div></div></div></div></div></section><section id="s-sec" class="hide"><div class="win" data-th="sombre"><div class="band"><span class="lights"><i></i><i></i><i></i></span><span class="brand"><b>m</b>REMOTE</span></div><div class="content"><div class="title"><h2>Réglages</h2><button class="btn pri">Terminé</button></div><div class="set"><div class="nv"><div class="">Général</div><div class="on">Sécurité</div><div class="">Réseau</div><div class="">Affichage</div><div class="">À propos</div></div><div class="panel"><div class="line"><div>Mot de passe à usage unique<small>Change après chaque séance.</small></div><i class="sw"></i></div><div class="line"><div>Mot de passe permanent<small>Pour joindre ce Mac quand personne n'est devant.</small></div><span class="btn">Définir</span></div><div class="line"><div>Double authentification<small>Code à 6 chiffres depuis une application.</small></div><i class="sw off"></i></div><div class="line"><div>Me demander avant chaque séance<small></small></div><i class="sw"></i></div><div class="line"><div>Enregistrer les séances reçues<small></small></div><i class="sw off"></i></div></div></div></div></div></section><section id="s-net" class="hide"><div class="win" data-th="sombre"><div class="band"><span class="lights"><i></i><i></i><i></i></span><span class="brand"><b>m</b>REMOTE</span></div><div class="content"><div class="title"><h2>Réglages</h2><button class="btn pri">Terminé</button></div><div class="set"><div class="nv"><div class="">Général</div><div class="">Sécurité</div><div class="on">Réseau</div><div class="">Affichage</div><div class="">À propos</div></div><div class="panel"><div class="line"><div>Autoriser le contrôle par adresse<small>Port 21118.</small></div><i class="sw"></i></div><div class="line"><div>Me montrer sur le réseau local<small>Les autres appareils trouvent ce Mac tout seuls.</small></div><i class="sw"></i></div><div class="line"><div>Réseaux autorisés<small>192.168.1.0/24 et 100.64.0.0/10</small></div><span class="btn">Modifier</span></div><div class="line"><div>Serveur extérieur<small>Aucun. Rien ne sort de vos réseaux.</small></div><span style="color:var(--t2)">Verrouillé</span></div></div></div></div></div></section><section id="s-in" class="hide"><div class="win" data-th="sombre"><div class="band"><span class="lights"><i></i><i></i><i></i></span><span class="brand"><b>m</b>REMOTE</span></div><div class="content"><div class="center"><div class="sheet" style="text-align:left"><h3>PC du salon veut contrôler ce Mac</h3><div class="line">Clavier et souris <i class="sw"></i></div><div class="line">Presse-papiers <i class="sw"></i></div><div class="line">Fichiers <i class="sw"></i></div><div class="line">Son <i class="sw"></i></div><div class="acts"><button class="btn">Refuser</button><button class="btn pri">Accepter</button></div></div></div></div></div></section><section id="s-menu" class="hide"><div class="win" data-th="sombre"><div class="band"><span class="lights"><i></i><i></i><i></i></span><span class="brand"><b>m</b>REMOTE</span></div><div class="content"><div class="center"><div class="menu"><div class="d">Prêt à recevoir · 192.168.1.24</div><hr><div class="on">Ouvrir mREMOTE</div><div>Copier le mot de passe</div><div>Suspendre le contrôle</div><hr><div>Réglages…</div><div>Quitter mREMOTE</div></div></div></div></div></section><section id="s-perm" class="hide"><div class="win" data-th="sombre"><div class="band"><span class="lights"><i></i><i></i><i></i></span><span class="brand"><b>m</b>REMOTE</span></div><div class="content"><div class="title"><h2>Autoriser mREMOTE</h2></div><div class="panel"><div class="line"><div>Enregistrement de l'écran<small>Pour montrer ce Mac à distance.</small></div><button class="btn pri">Ouvrir Réglages</button></div><div class="line"><div>Accessibilité<small>Pour recevoir le clavier et la souris.</small></div><button class="btn">Ouvrir Réglages</button></div><div class="line"><div>Réseau local<small>Pour trouver les autres appareils.</small></div><span style="color:var(--ok)">● Accordé</span></div></div><div class="acts"><button class="btn">Plus tard</button><button class="btn">Vérifier</button></div></div></div></section><section id="s-empty" class="hide"><div class="win" data-th="sombre"><div class="band"><span class="lights"><i></i><i></i><i></i></span><span class="brand"><b>m</b>REMOTE</span></div><div class="content"><div class="title"><h2>Appareils</h2><button class="btn">Ajouter</button><button class="btn">Réglages</button></div><div class="center"><h2 style="color:var(--ts)">Aucun appareil</h2><div style="color:var(--t2)">Ouvrez mREMOTE sur une autre machine, ou ajoutez son adresse.</div><div class="acts"><button class="btn">Chercher</button><button class="btn pri">Ajouter</button></div></div></div></div></section>
+<script>
+const $=s=>document.querySelectorAll(s);
+function view(v){$('#view button').forEach(b=>{const o=b.dataset.v===v;b.classList.toggle('on',o);if(o)document.getElementById('note').textContent=b.dataset.n});$('section').forEach(s=>s.classList.toggle('hide',s.id!=='s-'+v))}
+function theme(t){$('#theme button').forEach(b=>b.classList.toggle('on',b.dataset.v===t));$('.win').forEach(w=>w.dataset.th=t)}
+$('#view button').forEach(b=>b.onclick=()=>view(b.dataset.v));$('#theme button').forEach(b=>b.onclick=()=>theme(b.dataset.v));
+const q=new URLSearchParams(location.search);view(q.get('v')||'add');theme(q.get('t')||'sombre');
+</script></body></html>
