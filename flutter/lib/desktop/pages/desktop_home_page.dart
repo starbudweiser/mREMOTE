@@ -643,12 +643,13 @@ class _DesktopHomePageState extends State<DesktopHomePage>
               padding: EdgeInsets.all(12),
               child: Column(
                   mainAxisAlignment: MainAxisAlignment.start,
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: (title.isNotEmpty
                           ? <Widget>[
                               Center(
                                   child: Text(
                                 translate(title),
+                                textAlign: TextAlign.center,
                                 style: TextStyle(
                                     color: textStrong,
                                     fontWeight: FontWeight.bold,
@@ -660,6 +661,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                         if (content.isNotEmpty)
                           Text(
                             translate(content),
+                            textAlign: TextAlign.center,
                             style: TextStyle(
                                 height: 1.5,
                                 color: textColor,
