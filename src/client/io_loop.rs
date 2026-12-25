@@ -211,6 +211,7 @@ impl<T: InvokeUiSession> Remote<T> {
                     .unwrap()
                     .set_connected();
                 let is_secured = peer.is_secured();
+                log::info!("mREMOTE : connecté, chiffré : {is_secured}");
                 let trust = crate::trusted_devices::client::Session::new(
                     &self.handler.lc.read().unwrap(),
                     is_secured,
@@ -253,18 +254,26 @@ impl<T: InvokeUiSession> Remote<T> {
                     let address = self.handler.get_id();
                     let identity = pk.clone().unwrap_or_default();
                     let trust = crate::mremote_pair::trust_of(&address, &identity);
-                    if !is_secured
-                        || (trust != crate::mremote_pair::Trust::Known
-                            && !client::confirm_pairing(
-                                &self.handler,
-                                &mut self.receiver,
-                                &crate::mremote_pair::last_code(&address),
-                                trust == crate::mremote_pair::Trust::Changed,
-                            )
-                            .await)
-                    {
+                    if !is_secured {
                         self.send_close_reason(&mut peer, "").await;
                         self.handle_disconnected(round);
+                        return;
+                    }
+                    if trust != crate::mremote_pair::Trust::Known {
+                        log::info!("mREMOTE : en attente de la confirmation du code");
+                        let accepted = client::confirm_pairing(
+                            &self.handler,
+                            &mut self.receiver,
+                            &crate::mremote_pair::last_code(&address),
+                            trust == crate::mremote_pair::Trust::Changed,
+                        )
+                        .await;
+                        self.send_close_reason(&mut peer, "").await;
+                        self.handle_disconnected(round);
+                        if accepted {
+                            crate::mremote_pair::remember(&address, &identity);
+                            self.handler.reconnect(false);
+                        }
                         return;
                     }
                     crate::mremote_pair::remember(&address, &identity);

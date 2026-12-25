@@ -55,6 +55,26 @@ class MainFlutterWindow: NSWindow {
         )
     }
 
+    private static func addBand(to window: NSWindow) {
+        let toolbar = NSToolbar()
+        toolbar.showsBaselineSeparator = false
+        window.toolbar = toolbar
+        window.toolbarStyle = .unified
+        window.titleVisibility = .hidden
+    }
+
+    // En plein écran, la barre d'outils vide recouvrirait le haut de l'image.
+    private static let bandFullScreenObservers: [NSObjectProtocol] = [
+        (NSWindow.willEnterFullScreenNotification, false),
+        (NSWindow.willExitFullScreenNotification, true),
+    ].map { name, visible in
+        NotificationCenter.default.addObserver(
+            forName: name, object: nil, queue: .main
+        ) { notification in
+            (notification.object as? NSWindow)?.toolbar?.isVisible = visible
+        }
+    }
+
     override func awakeFromNib() {
         rustdesk_core_main();
         _ = MainFlutterWindow.fullscreenObserver
@@ -63,11 +83,8 @@ class MainFlutterWindow: NSWindow {
         self.contentViewController = flutterViewController
         self.setFrame(windowFrame, display: true)
         // mREMOTE : bandeau de 52 px avec les boutons de fenêtre centrés.
-        let bandToolbar = NSToolbar()
-        bandToolbar.showsBaselineSeparator = false
-        self.toolbar = bandToolbar
-        self.toolbarStyle = .unified
-        self.titleVisibility = .hidden
+        MainFlutterWindow.addBand(to: self)
+        _ = MainFlutterWindow.bandFullScreenObservers
         // register self method handler
         let registrar = flutterViewController.registrar(forPlugin: "RustDeskPlugin")
         setMethodHandler(registrar: registrar)
@@ -78,6 +95,11 @@ class MainFlutterWindow: NSWindow {
             // Register the plugin which you want access from other isolate.
             // DesktopLifecyclePlugin.register(with: controller.registrar(forPlugin: "DesktopLifecyclePlugin"))
             // Note: copy below from above RegisterGeneratedPlugins
+            DispatchQueue.main.async {
+                if let window = controller.view.window {
+                    MainFlutterWindow.addBand(to: window)
+                }
+            }
             self.setMethodHandler(registrar: controller.registrar(forPlugin: "RustDeskPlugin"))
             DesktopDropPlugin.register(with: controller.registrar(forPlugin: "DesktopDropPlugin"))
             DeviceInfoPlusMacosPlugin.register(with: controller.registrar(forPlugin: "DeviceInfoPlusMacosPlugin"))

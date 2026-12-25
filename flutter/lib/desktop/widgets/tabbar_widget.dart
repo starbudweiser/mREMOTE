@@ -524,8 +524,14 @@ class _DesktopTabState extends State<DesktopTab>
 
   @override
   Widget build(BuildContext context) {
-    return Column(children: [
-      if (isMacOS && tabType == DesktopTabType.main) const SocleBand(),
+    // mREMOTE : bandeau Socle et filet sur toutes les fenêtres du Mac.
+    final banded = isMacOS && tabType != DesktopTabType.install;
+    final content = Column(children: [
+      if (banded)
+        Obx(() =>
+            stateGlobal.showTabBar.isTrue || tabType == DesktopTabType.main
+                ? const SocleBand()
+                : const Offstage()),
       Obx(() {
         if (stateGlobal.showTabBar.isTrue &&
             !(isMacOS && tabType == DesktopTabType.main) &&
@@ -556,6 +562,13 @@ class _DesktopTabState extends State<DesktopTab>
               ? pageViewBuilder!(_buildPageView())
               : _buildPageView())
     ]);
+    if (!banded) return content;
+    return Container(
+      foregroundDecoration: BoxDecoration(
+          border: Border.all(color: Socle(context).line),
+          borderRadius: BorderRadius.circular(10)),
+      child: content,
+    );
   }
 
   List<Widget> _tabWidgets = [];
@@ -643,7 +656,8 @@ class _DesktopTabState extends State<DesktopTab>
                 child: Row(
                   children: [
                     Offstage(
-                        offstage: !isMacOS,
+                        offstage: !isMacOS ||
+                            tabType != DesktopTabType.install,
                         child: const SizedBox(
                           width: 78,
                         )),
