@@ -618,22 +618,29 @@ class _DesktopHomePageState extends State<DesktopHomePage>
       }
     }
 
+    // Couleurs Socle : panneau neutre, sans dégradé.
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final surface = Color(dark ? 0xFF232327 : 0xFFF7F1E3);
+    final border = Color(dark ? 0xFF303035 : 0xFFD6C9AB);
+    final textStrong = Color(dark ? 0xFFF3EAD8 : 0xFF1C180E);
+    final textColor = Color(dark ? 0xFFE4DCCB : 0xFF2B2619);
+    final accentText = Color(dark ? 0xFF409CFF : 0xFF035A87);
+    const accentFill = Color(0xFF0369A1);
+    final onAccent = Color(dark ? 0xFFF3EAD8 : 0xFFFFFFFF);
+
     return Stack(
       children: [
         Container(
           margin: EdgeInsets.fromLTRB(
               0, marginTop, 0, bind.isIncomingOnly() ? marginTop : 0),
           child: Container(
+              width: double.infinity,
+              margin: EdgeInsets.symmetric(horizontal: 10),
               decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                begin: Alignment.centerLeft,
-                end: Alignment.centerRight,
-                colors: [
-                  Color.fromARGB(255, 226, 66, 188),
-                  Color.fromARGB(255, 244, 114, 124),
-                ],
-              )),
-              padding: EdgeInsets.all(20),
+                  color: surface,
+                  border: Border.all(color: border),
+                  borderRadius: BorderRadius.circular(4)),
+              padding: EdgeInsets.all(12),
               child: Column(
                   mainAxisAlignment: MainAxisAlignment.start,
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -643,7 +650,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                                   child: Text(
                                 translate(title),
                                 style: TextStyle(
-                                    color: Colors.white,
+                                    color: textStrong,
                                     fontWeight: FontWeight.bold,
                                     fontSize: 15),
                               ).marginOnly(bottom: 6)),
@@ -655,7 +662,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                             translate(content),
                             style: TextStyle(
                                 height: 1.5,
-                                color: Colors.white,
+                                color: textColor,
                                 fontWeight: FontWeight.normal,
                                 fontSize: 13),
                           ).marginOnly(bottom: 20)
@@ -665,16 +672,17 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                               Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    FixedWidthButton(
-                                      width: 150,
-                                      padding: 8,
-                                      isOutline: true,
-                                      text: translate(btnText),
-                                      textColor: Colors.white,
-                                      borderColor: Colors.white,
-                                      textSize: 20,
-                                      radius: 10,
-                                      onTap: onPressed,
+                                    FilledButton(
+                                      style: FilledButton.styleFrom(
+                                          backgroundColor: accentFill,
+                                          foregroundColor: onAccent,
+                                          minimumSize: Size(150, 32),
+                                          shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(4))),
+                                      onPressed: onPressed,
+                                      child: Text(translate(btnText),
+                                          style: TextStyle(fontSize: 13)),
                                     )
                                   ])
                             ]
@@ -690,7 +698,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                                         style: TextStyle(
                                             decoration:
                                                 TextDecoration.underline,
-                                            color: Colors.white,
+                                            color: accentText,
                                             fontSize: 12),
                                       )).marginOnly(top: 6)),
                             ]
@@ -699,11 +707,11 @@ class _DesktopHomePageState extends State<DesktopHomePage>
         if (closeButton != null && closeButton == true)
           Positioned(
             top: 18,
-            right: 0,
+            right: 10,
             child: IconButton(
               icon: Icon(
                 Icons.close,
-                color: Colors.white,
+                color: textColor,
                 size: 20,
               ),
               onPressed: closeCard,

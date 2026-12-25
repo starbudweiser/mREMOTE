@@ -3,7 +3,7 @@
 set -euo pipefail
 source "${0:A:h}/env.sh"
 cd "${0:A:h}/../../.."
-git diff --quiet -- flutter/pubspec.yaml && PATH="/opt/homebrew/opt/gnu-sed/libexec/gnubin:$PATH" bash .github/patches/apply_flutter_3.44_source_patches.sh
+grep -q "extended_text: 15.0.2" flutter/pubspec.yaml || PATH="/opt/homebrew/opt/gnu-sed/libexec/gnubin:$PATH" bash .github/patches/apply_flutter_3.44_source_patches.sh
 (cd flutter && flutter pub get --enforce-lockfile)
 "$VCPKG_ROOT/vcpkg" install --x-install-root="$VCPKG_ROOT/installed"
 # libsodium-sys 0.2.7 échoue sur un autotest (sodium_utils2) avec ce macOS : on fournit la bibliothèque de vcpkg.
@@ -17,4 +17,4 @@ gsed -i -e "s/platform :osx, '.*'/platform :osx, '12.3'/" flutter/macos/Podfile
 gsed -i -e "s/MACOSX_DEPLOYMENT_TARGET = [0-9]*.[0-9]*;/MACOSX_DEPLOYMENT_TARGET = 12.3;/" flutter/macos/Runner.xcodeproj/project.pbxproj
 python3 build.py --flutter --hwcodec --unix-file-copy-paste --screencapturekit
 # Signature Developer ID : sans elle, les bibliothèques sont refusées au lancement.
-"/Volumes/OWC 6To/TAF/DEV/_TOOLS/sign_app.sh" flutter/build/macos/Build/Products/Release/RustDesk.app
+"/Volumes/OWC 6To/TAF/DEV/_TOOLS/sign_app.sh" flutter/build/macos/Build/Products/Release/mREMOTE.app
