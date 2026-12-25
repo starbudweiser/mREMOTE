@@ -15,6 +15,8 @@ import 'package:window_manager/window_manager.dart';
 import 'package:flutter_hbb/models/peer_model.dart';
 
 import '../../common.dart';
+import '../widgets/mremote_ui.dart';
+import 'desktop_tab_page.dart';
 import '../../common/formatter/id_formatter.dart';
 import '../../common/widgets/peer_tab_page.dart';
 import '../../common/widgets/autocomplete.dart';
@@ -304,24 +306,65 @@ class _ConnectionPageState extends State<ConnectionPage>
 
   @override
   Widget build(BuildContext context) {
-    final isOutgoingOnly = bind.isOutgoingOnly();
+    final s = Socle(context);
     return Column(
       children: [
         Expanded(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(18, 14, 18, 8),
             child: Column(
-          children: [
-            Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Flexible(child: _buildRemoteIDTextField(context)),
+                socleTitle(context, 'mremote_devices', [
+                  socleButton(
+                      context, 'mremote_settings', DesktopTabPage.onAddSetting),
+                ]),
+                const SizedBox(height: 12),
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: s.box(s.card),
+                  child: Row(children: [
+                    Expanded(
+                      child: TextField(
+                        controller: _idEditingController,
+                        focusNode: _idFocusNode,
+                        autocorrect: false,
+                        style: TextStyle(fontSize: 13, color: s.strong),
+                        decoration: InputDecoration(
+                          hintText: translate('mremote_enter_ip'),
+                          hintStyle: TextStyle(color: s.muted),
+                          isDense: true,
+                          filled: true,
+                          fillColor: s.control,
+                          border: OutlineInputBorder(
+                              borderSide: BorderSide.none,
+                              borderRadius: BorderRadius.circular(3)),
+                          contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 9),
+                        ),
+                        onChanged: (v) => _idController.id = v,
+                        onSubmitted: (_) => onConnect(),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    socleButton(context, 'mremote_files',
+                        () => onConnect(isFileTransfer: true)),
+                    const SizedBox(width: 8),
+                    socleButton(context, 'Terminal',
+                        () => onConnect(isTerminal: true)),
+                    const SizedBox(width: 8),
+                    socleButton(context, 'Connect', () => onConnect(),
+                        primary: true),
+                  ]),
+                ),
+                const SizedBox(height: 12),
+                const Expanded(child: PeerTabPage()),
               ],
-            ).marginOnly(top: 22),
-            SizedBox(height: 12),
-            Divider().paddingOnly(right: 12),
-            Expanded(child: PeerTabPage()),
-          ],
-        ).paddingOnly(left: 12.0)),
-        if (!isOutgoingOnly) const Divider(height: 1),
-        if (!isOutgoingOnly) OnlineStatusWidget()
+            ),
+          ),
+        ),
+        const Divider(height: 1),
+        OnlineStatusWidget(),
       ],
     );
   }

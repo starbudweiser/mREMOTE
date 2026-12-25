@@ -62,6 +62,12 @@ class MainFlutterWindow: NSWindow {
         let windowFrame = self.frame
         self.contentViewController = flutterViewController
         self.setFrame(windowFrame, display: true)
+        // mREMOTE : bandeau de 52 px avec les boutons de fenêtre centrés.
+        let bandToolbar = NSToolbar()
+        bandToolbar.showsBaselineSeparator = false
+        self.toolbar = bandToolbar
+        self.toolbarStyle = .unified
+        self.titleVisibility = .hidden
         // register self method handler
         let registrar = flutterViewController.registrar(forPlugin: "RustDeskPlugin")
         setMethodHandler(registrar: registrar)

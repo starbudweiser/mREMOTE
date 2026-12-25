@@ -5086,9 +5086,9 @@ pub async fn confirm_pairing(
     changed: bool,
 ) -> bool {
     let tip = if changed {
-        "mremote_pair_changed_tip"
+        "mremote_pair_changed"
     } else {
-        "mremote_pair_tip"
+        "mremote_pair_text"
     };
     interface.msgbox(
         "mremote-pair-nocancel-hasclose",

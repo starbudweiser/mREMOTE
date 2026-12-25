@@ -24,6 +24,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:window_manager/window_manager.dart';
 import 'package:window_size/window_size.dart' as window_size;
 import '../widgets/button.dart';
+import '../widgets/mremote_ui.dart';
 
 class DesktopHomePage extends StatefulWidget {
   const DesktopHomePage({Key? key}) : super(key: key);
@@ -75,109 +76,59 @@ class _DesktopHomePageState extends State<DesktopHomePage>
         block: _block, mask: true, use: canBeBlocked, child: child);
   }
 
+  // mREMOTE : colonne « Cet appareil » de la maquette.
   Widget buildLeftPane(BuildContext context) {
-    final isIncomingOnly = bind.isIncomingOnly();
-    final isOutgoingOnly = bind.isOutgoingOnly();
-    final children = <Widget>[
-      if (!isOutgoingOnly) buildPresetPasswordWarning(),
-      if (bind.isCustomClient())
-        Align(
-          alignment: Alignment.center,
-          child: loadPowered(context),
-        ),
-      Align(
-        alignment: Alignment.center,
-        child: loadLogo(),
-      ),
-      buildTip(context),
-      if (!isOutgoingOnly) buildIDBoard(context),
-      if (!isOutgoingOnly) buildPasswordBoard(context),
-      if (!isOutgoingOnly) buildPairingCode(context),
-      FutureBuilder<Widget>(
-        future: Future.value(
-            Obx(() => buildHelpCards(stateGlobal.updateUrl.value))),
-        builder: (_, data) {
-          if (data.hasData) {
-            if (isIncomingOnly) {
-              if (isInHomePage()) {
-                Future.delayed(Duration(milliseconds: 300), () {
-                  _updateWindowSize();
-                });
-              }
-            }
-            return data.data!;
-          } else {
-            return const Offstage();
-          }
-        },
-      ),
-    ];
-    if (isIncomingOnly) {
-      children.addAll([
-        Divider(),
-        OnlineStatusWidget(
-          onSvcStatusChanged: () {
-            if (isInHomePage()) {
-              Future.delayed(Duration(milliseconds: 300), () {
-                _updateWindowSize();
-              });
-            }
-          },
-        ).marginOnly(bottom: 6, right: 6)
-      ]);
-    }
-    final textColor = Theme.of(context).textTheme.titleLarge?.color;
+    final s = Socle(context);
+    final host = Platform.localHostname
+        .replaceAll(RegExp(r'\.(local|lan|home)$'), '');
     return ChangeNotifierProvider.value(
       value: gFFI.serverModel,
       child: Container(
-        width: isIncomingOnly ? 280.0 : 200.0,
-        color: Theme.of(context).colorScheme.background,
-        child: Stack(
+        width: 270,
+        color: s.side,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Column(
-              children: [
-                SingleChildScrollView(
-                  controller: _leftPaneScrollController,
-                  child: Column(
-                    key: _childKey,
-                    children: children,
-                  ),
+            Expanded(
+              child: SingleChildScrollView(
+                controller: _leftPaneScrollController,
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  key: _childKey,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    buildPresetPasswordWarning(),
+                    _heading(s, '${translate('mremote_this_device')} : $host'),
+                    buildAddresses(context),
+                    const SizedBox(height: 14),
+                    _heading(s, translate('One-time Password')),
+                    buildPassword(context),
+                    buildPairingCode(context),
+                    const SizedBox(height: 14),
+                    _heading(s, translate('mremote_when_controlled')),
+                    buildControlSwitches(context),
+                    Obx(() => buildHelpCards(stateGlobal.updateUrl.value)),
+                  ],
                 ),
-                Expanded(child: Container())
-              ],
+              ),
             ),
-            if (isOutgoingOnly)
-              Positioned(
-                bottom: 6,
-                left: 12,
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: InkWell(
-                    child: Obx(
-                      () => Icon(
-                        Icons.settings,
-                        color: _editHover.value
-                            ? textColor
-                            : Colors.grey.withOpacity(0.5),
-                        size: 22,
-                      ),
-                    ),
-                    onTap: () => {
-                      if (DesktopSettingPage.tabKeys.isNotEmpty)
-                        {
-                          DesktopSettingPage.switch2page(
-                              DesktopSettingPage.tabKeys[0])
-                        }
-                    },
-                    onHover: (value) => _editHover.value = value,
-                  ),
-                ),
-              )
+            Padding(
+              padding: const EdgeInsets.all(14),
+              child: Text(translate('mremote_no_server'),
+                  style: TextStyle(fontSize: 12, color: s.muted)),
+            ),
           ],
         ),
       ),
     );
   }
+
+  Widget _heading(Socle s, String text) => Padding(
+        padding: const EdgeInsets.only(bottom: 5),
+        child: Text(text,
+            style: TextStyle(
+                fontSize: 11, fontWeight: FontWeight.w600, color: s.muted)),
+      );
 
   buildRightPane(BuildContext context) {
     return Container(
@@ -206,40 +157,94 @@ class _DesktopHomePageState extends State<DesktopHomePage>
     return found;
   }
 
-  buildIDBoard(BuildContext context) {
-    final labelColor =
-        Theme.of(context).textTheme.titleLarge?.color?.withOpacity(0.5);
+  Widget buildAddresses(BuildContext context) {
+    final s = Socle(context);
     return Container(
-      margin: const EdgeInsets.only(left: 20, right: 11),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(translate('IP Address'),
-                  style: TextStyle(fontSize: 14, color: labelColor)),
-              buildPopupMenu(context)
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
+      decoration: s.box(s.bg),
+      child: FutureBuilder<List<MapEntry<String, String>>>(
+        future: _localAddresses(),
+        builder: (context, snapshot) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final entry
+                in snapshot.data ?? <MapEntry<String, String>>[]) ...[
+              Text(translate(entry.key),
+                  style: TextStyle(fontSize: 12, color: s.muted)),
+              SelectableText(entry.value,
+                  style: TextStyle(
+                      fontSize: 19,
+                      fontWeight: FontWeight.w600,
+                      color: s.strong)),
             ],
-          ),
-          FutureBuilder<List<MapEntry<String, String>>>(
-            future: _localAddresses(),
-            builder: (context, snapshot) => Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (final entry
-                    in snapshot.data ?? <MapEntry<String, String>>[]) ...[
-                  Text(translate(entry.key),
-                      style: TextStyle(fontSize: 11, color: labelColor)),
-                  SelectableText(entry.value,
-                          style: const TextStyle(fontSize: 20))
-                      .marginOnly(bottom: 4),
-                ],
-              ],
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
+    );
+  }
+
+  Widget buildPassword(BuildContext context) {
+    final s = Socle(context);
+    return Consumer<ServerModel>(
+      builder: (context, model, child) => Container(
+        padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
+        decoration: s.box(s.bg),
+        child: Row(
+          children: [
+            Expanded(
+              child: SelectableText(model.serverPasswd.text,
+                  style: TextStyle(
+                      fontSize: 19,
+                      fontWeight: FontWeight.w600,
+                      color: s.strong)),
+            ),
+            IconButton(
+              tooltip: translate('Refresh Password'),
+              icon: Icon(Icons.refresh, size: 18, color: s.muted),
+              onPressed: () => bind.mainUpdateTemporaryPassword(),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget buildControlSwitches(BuildContext context) {
+    final s = Socle(context);
+    Widget line(String label, bool value, Future<void> Function(bool) set) =>
+        SizedBox(
+          height: 28,
+          child: Row(children: [
+            Expanded(
+                child: Text(translate(label),
+                    style: TextStyle(fontSize: 13, color: s.text))),
+            Transform.scale(
+              scale: 0.75,
+              alignment: Alignment.centerRight,
+              child: Switch(
+                value: value,
+                activeColor: s.strong,
+                activeTrackColor: s.accent,
+                onChanged: (v) async {
+                  await set(v);
+                  if (mounted) setState(() {});
+                },
+              ),
+            ),
+          ]),
+        );
+    Widget option(String label, String key) => line(label,
+        mainGetBoolOptionSync(key), (v) => mainSetBoolOption(key, v));
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 6, 8, 6),
+      decoration: s.box(s.bg),
+      child: Column(children: [
+        line('mremote_allow_control', !svcStopped.value,
+            (v) => start_service(v)),
+        option('mremote_clipboard', kOptionEnableClipboard),
+        option('mremote_files', kOptionEnableFileTransfer),
+        option('mremote_sound', kOptionEnableAudio),
+      ]),
     );
   }
 
@@ -249,17 +254,22 @@ class _DesktopHomePageState extends State<DesktopHomePage>
   Widget buildPairingCode(BuildContext context) {
     final parts = _pairing.split('|');
     if (parts.length != 3) return const SizedBox();
-    final color = Theme.of(context).textTheme.titleLarge?.color;
-    return Container(
-      margin: const EdgeInsets.only(left: 20, right: 11, top: 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('${translate('mremote_pair_code')} ${parts[1]}',
-              style: TextStyle(fontSize: 11, color: color?.withOpacity(0.5))),
-          SelectableText(parts[0], style: const TextStyle(fontSize: 22)),
-        ],
-      ),
+    final s = Socle(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: 14),
+        _heading(s, '${translate('mremote_pair_code')} ${parts[1]}'),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: s.box(s.bg),
+          child: SelectableText(parts[0],
+              style: TextStyle(
+                  fontSize: 19,
+                  fontWeight: FontWeight.w600,
+                  color: s.strong)),
+        ),
+      ],
     );
   }
 

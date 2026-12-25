@@ -4,6 +4,7 @@ import 'package:flutter_hbb/consts.dart';
 import 'package:flutter_hbb/desktop/pages/desktop_home_page.dart';
 import 'package:flutter_hbb/desktop/pages/desktop_setting_page.dart';
 import 'package:flutter_hbb/desktop/widgets/tabbar_widget.dart';
+import 'package:flutter_hbb/desktop/widgets/mremote_ui.dart';
 import 'package:flutter_hbb/models/platform_model.dart';
 import 'package:flutter_hbb/models/state_model.dart';
 import 'package:get/get.dart';
@@ -27,10 +28,20 @@ class DesktopTabPage extends StatefulWidget {
           label: kTabLabelSettingPage,
           selectedIcon: Icons.build_sharp,
           unselectedIcon: Icons.build_outlined,
-          page: DesktopSettingPage(
-            key: const ValueKey(kTabLabelSettingPage),
-            initialTabkey: initialPage,
-          )));
+          page: Builder(
+              key: const ValueKey(kTabLabelSettingPage),
+              builder: (context) => Column(children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(18, 14, 18, 10),
+                      child: socleTitle(context, 'mremote_settings', [
+                        socleButton(context, 'mremote_done',
+                            () => tabController.closeBy(kTabLabelSettingPage),
+                            primary: true),
+                      ]),
+                    ),
+                    Expanded(
+                        child: DesktopSettingPage(initialTabkey: initialPage)),
+                  ]))));
     } catch (e) {
       debugPrintStack(label: '$e');
     }

@@ -8,6 +8,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart' hide TabBarTheme;
 import 'package:flutter_hbb/common.dart';
 import 'package:flutter_hbb/consts.dart';
+import 'package:flutter_hbb/desktop/widgets/mremote_ui.dart';
 import 'package:flutter_hbb/desktop/pages/remote_page.dart';
 import 'package:flutter_hbb/desktop/pages/view_camera_page.dart';
 import 'package:flutter_hbb/main.dart';
@@ -524,8 +525,10 @@ class _DesktopTabState extends State<DesktopTab>
   @override
   Widget build(BuildContext context) {
     return Column(children: [
+      if (isMacOS && tabType == DesktopTabType.main) const SocleBand(),
       Obx(() {
         if (stateGlobal.showTabBar.isTrue &&
+            !(isMacOS && tabType == DesktopTabType.main) &&
             !(kUseCompatibleUiMode && isHideSingleItem())) {
           final showBottomDivider = _showTabBarBottomDivider(tabType);
           return SizedBox(

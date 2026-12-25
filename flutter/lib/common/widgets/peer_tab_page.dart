@@ -153,10 +153,12 @@ class _PeerTabPageState extends State<PeerTabPage>
           final deco = BoxDecoration(
               color: Theme.of(context).colorScheme.background,
               borderRadius: BorderRadius.circular(6));
+          // mREMOTE : choix marqué par un fond, libellé en texte.
           final decoBorder = BoxDecoration(
-              border: Border(
-            bottom: BorderSide(width: 2, color: color!),
-          ));
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? const Color(0xFF35353A)
+                  : const Color(0xFFDBCDAE),
+              borderRadius: BorderRadius.circular(3));
           counter += 1;
           return ReorderableDragStartListener(
               key: ValueKey(t),
@@ -170,9 +172,21 @@ class _PeerTabPageState extends State<PeerTabPage>
                         decoration: (hover.value
                             ? (selected ? decoBorder : deco)
                             : (selected ? decoBorder : null)),
-                        child: Icon(model.tabIcon(t), color: color)
-                            .paddingSymmetric(horizontal: 4),
-                      ).paddingSymmetric(horizontal: 4),
+                        alignment: Alignment.center,
+                        child: Text(
+                                t == 0
+                                    ? translate('mremote_recent')
+                                    : t == 2
+                                        ? translate('Local network')
+                                        : model.tabTooltip(t),
+                                style: TextStyle(
+                                    fontSize: 13,
+                                    color: color,
+                                    fontWeight: selected
+                                        ? FontWeight.w600
+                                        : FontWeight.normal))
+                            .paddingSymmetric(horizontal: 12),
+                      ).paddingSymmetric(horizontal: 2),
                       onTap: isOptionFixed(kOptionPeerTabIndex)
                           ? null
                           : () async {
