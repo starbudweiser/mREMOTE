@@ -185,67 +185,56 @@ class _DesktopHomePageState extends State<DesktopHomePage>
     );
   }
 
+  // mREMOTE : les adresses de ce Mac remplacent l'identifiant.
+  Future<List<MapEntry<String, String>>> _localAddresses() async {
+    final found = <MapEntry<String, String>>[];
+    final interfaces =
+        await NetworkInterface.list(type: InternetAddressType.IPv4);
+    for (final interface in interfaces) {
+      // Ponts et interfaces de machines virtuelles : inutiles pour se joindre.
+      if (RegExp(r'^(bridge|vmenet|vmnet|awdl|llw)').hasMatch(interface.name)) {
+        continue;
+      }
+      for (final address in interface.addresses) {
+        final parts = address.address.split('.').map(int.parse).toList();
+        final vpn = interface.name.startsWith('utun') ||
+            (parts[0] == 100 && parts[1] >= 64 && parts[1] < 128);
+        found.add(MapEntry(vpn ? 'VPN' : 'Local network', address.address));
+      }
+    }
+    return found;
+  }
+
   buildIDBoard(BuildContext context) {
-    final model = gFFI.serverModel;
+    final labelColor =
+        Theme.of(context).textTheme.titleLarge?.color?.withOpacity(0.5);
     return Container(
       margin: const EdgeInsets.only(left: 20, right: 11),
-      height: 57,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.baseline,
-        textBaseline: TextBaseline.alphabetic,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 2,
-            decoration: const BoxDecoration(color: MyTheme.accent),
-          ).marginOnly(top: 5),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.only(left: 7),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    height: 25,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          translate("ID"),
-                          style: TextStyle(
-                              fontSize: 14,
-                              color: Theme.of(context)
-                                  .textTheme
-                                  .titleLarge
-                                  ?.color
-                                  ?.withOpacity(0.5)),
-                        ).marginOnly(top: 5),
-                        buildPopupMenu(context)
-                      ],
-                    ),
-                  ),
-                  Flexible(
-                    child: GestureDetector(
-                      onDoubleTap: () {
-                        Clipboard.setData(
-                            ClipboardData(text: model.serverId.text));
-                        showToast(translate("Copied"));
-                      },
-                      child: TextFormField(
-                        controller: model.serverId,
-                        readOnly: true,
-                        decoration: InputDecoration(
-                          border: InputBorder.none,
-                          contentPadding: EdgeInsets.only(top: 10, bottom: 10),
-                        ),
-                        style: TextStyle(
-                          fontSize: 22,
-                        ),
-                      ).workaroundFreezeLinuxMint(),
-                    ),
-                  )
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(translate('IP Address'),
+                  style: TextStyle(fontSize: 14, color: labelColor)),
+              buildPopupMenu(context)
+            ],
+          ),
+          FutureBuilder<List<MapEntry<String, String>>>(
+            future: _localAddresses(),
+            builder: (context, snapshot) => Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final entry
+                    in snapshot.data ?? <MapEntry<String, String>>[]) ...[
+                  Text(translate(entry.key),
+                      style: TextStyle(fontSize: 11, color: labelColor)),
+                  SelectableText(entry.value,
+                          style: const TextStyle(fontSize: 20))
+                      .marginOnly(bottom: 4),
                 ],
-              ),
+              ],
             ),
           ),
         ],
@@ -412,7 +401,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
           ),
           if (!isOutgoingOnly)
             Text(
-              translate("desk_tip"),
+              translate("mremote_desk_tip"),
               overflow: TextOverflow.clip,
               style: Theme.of(context).textTheme.bodySmall,
             ),

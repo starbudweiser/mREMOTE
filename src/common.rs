@@ -702,6 +702,10 @@ impl Drop for CheckTestNatType {
 }
 
 pub fn test_nat_type() {
+    // mREMOTE : aucun test NAT ni STUN vers l'extérieur.
+    if !is_rustdesk() {
+        return;
+    }
     test_ipv6_sync();
     use std::sync::atomic::{AtomicBool, Ordering};
     std::thread::spawn(move || {
@@ -1277,6 +1281,10 @@ pub fn get_custom_rendezvous_server(custom: String) -> String {
 
 #[inline]
 pub fn get_api_server(api: String, custom: String) -> String {
+    // mREMOTE : pas de serveur de comptes.
+    if !is_rustdesk() {
+        return "".to_owned();
+    }
     if Config::no_register_device() {
         return "".to_owned();
     }
@@ -2522,6 +2530,26 @@ pub fn load_custom_client() {
         .write()
         .unwrap()
         .insert("hide-powered-by-me".to_owned(), "Y".to_owned());
+    // mREMOTE : aucun serveur extérieur, connexion par adresse IP (réseau local et VPN).
+    *config::PROD_RENDEZVOUS_SERVER.write().unwrap() = "127.0.0.1".to_owned();
+    config::DEFAULT_SETTINGS
+        .write()
+        .unwrap()
+        .insert("direct-server".to_owned(), "Y".to_owned());
+    config::DEFAULT_LOCAL_SETTINGS
+        .write()
+        .unwrap()
+        .insert("lang".to_owned(), "fr".to_owned());
+    config::BUILTIN_SETTINGS
+        .write()
+        .unwrap()
+        .insert("hide-server-settings".to_owned(), "Y".to_owned());
+    for key in ["disable-account", "disable-ab"] {
+        config::HARD_SETTINGS
+            .write()
+            .unwrap()
+            .insert(key.to_owned(), "Y".to_owned());
+    }
     #[cfg(debug_assertions)]
     if let Ok(data) = std::fs::read_to_string("./custom.txt") {
         read_custom_client(data.trim());

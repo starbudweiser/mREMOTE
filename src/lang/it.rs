@@ -834,5 +834,10 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("Enable Unicode input", "Abilita input Unicode"),
         ("unicode-input-tip", "Cattura testo Unicode inviato da strumenti come KeePassXC Auto-Type. Richiede input sorgente 1."),
         ("Remote terminal access requires an active desktop session", "L'accesso al terminale remoto richiede una sessione desktop attiva"),
+        ("mremote_desk_tip", "Questo computer si raggiunge con uno di questi indirizzi e la password qui sotto."),
+        ("mremote_ready", "Pronto a ricevere sulla porta 21118"),
+        ("mremote_enter_ip", "Inserisci un indirizzo IP"),
+        ("Local network", "Rete locale"),
+        ("IP Address", "Indirizzo IP"),
    ].iter().cloned().collect();
 }

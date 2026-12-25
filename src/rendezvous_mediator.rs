@@ -336,7 +336,7 @@ impl RendezvousMediator {
         #[cfg(target_os = "android")]
         let start_lan_listening = true;
         #[cfg(not(any(target_os = "android", target_os = "ios")))]
-        let start_lan_listening = crate::platform::is_installed();
+        let start_lan_listening = true; // mREMOTE : découverte locale même hors de /Applications
         if start_lan_listening {
             std::thread::spawn(move || {
                 allow_err!(super::lan::start_listening());
@@ -344,6 +344,15 @@ impl RendezvousMediator {
         }
         scrap::codec::test_av1();
         *LAST_NOT_DEPLOYED_REGISTER.lock().await = None;
+        // mREMOTE : jamais d'inscription auprès d'un serveur.
+        if !crate::is_rustdesk() {
+            loop {
+                if config::option2bool("stop-service", &Config::get_option("stop-service")) {
+                    server.write().unwrap().close_connections();
+                }
+                sleep(1.).await;
+            }
+        }
         loop {
             let timeout = Arc::new(RwLock::new(CONNECT_TIMEOUT));
             let conn_start_time = Instant::now();
