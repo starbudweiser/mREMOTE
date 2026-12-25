@@ -318,5 +318,14 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("Local network", "Local network"),
         ("mremote_settings", "Settings"),
         ("mremote_recent", "Recent"),
+        ("mremote_add", "Add"),
+        ("mremote_add_title", "Add a device"),
+        ("mremote_name", "Name"),
+        ("mremote_addr_home", "Address on your home network"),
+        ("mremote_addr_vpn", "VPN address (optional)"),
+        ("mremote_add_fav", "Add to favorites"),
+        ("mremote_add_error", "Enter an address without spaces."),
+        ("mremote_online", "Online"),
+        ("mremote_offline", "Off"),
     ].iter().cloned().collect();
 }

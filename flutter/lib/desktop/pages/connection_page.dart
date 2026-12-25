@@ -1,5 +1,6 @@
 // main window right pane
 
+import 'package:flutter_hbb/desktop/widgets/mremote_devices.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
@@ -316,6 +317,8 @@ class _ConnectionPageState extends State<ConnectionPage>
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 socleTitle(context, 'mremote_devices', [
+                  socleButton(context, 'mremote_add', showAddDeviceDialog),
+                  const SizedBox(width: 8),
                   socleButton(
                       context, 'mremote_settings', DesktopTabPage.onAddSetting),
                 ]),

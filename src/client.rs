@@ -437,12 +437,37 @@ impl Client {
             bail!("Incoming only mode");
         }
         // to-do: remember the port for each peer, so that we can retry easier
-        if hbb_common::is_ip_str(peer) || hbb_common::is_domain_port_str(peer) {
-            let mut conn = if hbb_common::is_ip_str(peer) {
-                connect_tcp_local(check_port(peer, RELAY_PORT + 1), None, CONNECT_TIMEOUT).await?
+        if !crate::is_rustdesk()
+            || hbb_common::is_ip_str(peer)
+            || hbb_common::is_domain_port_str(peer)
+        {
+            // Allow connect to {domain}:{port}
+            let target = |address: &str| {
+                if hbb_common::is_ip_str(address) {
+                    check_port(address, RELAY_PORT + 1)
+                } else if address.contains(':') {
+                    address.to_owned()
+                } else {
+                    format!("{address}:{}", RELAY_PORT + 1)
+                }
+            };
+            // mREMOTE : réseau de la maison d'abord, puis l'adresse VPN de l'appareil.
+            let vpn = PeerConfig::load(peer)
+                .options
+                .get("mremote-vpn")
+                .cloned()
+                .unwrap_or_default();
+            let timeout = if vpn.is_empty() {
+                CONNECT_TIMEOUT
             } else {
-                // Allow connect to {domain}:{port}
-                connect_tcp_local(peer, None, CONNECT_TIMEOUT).await?
+                3_000
+            };
+            let mut conn = match connect_tcp_local(target(peer), None, timeout).await {
+                Ok(conn) => conn,
+                Err(_) if !vpn.is_empty() => {
+                    connect_tcp_local(target(&vpn), None, CONNECT_TIMEOUT).await?
+                }
+                Err(e) => return Err(e),
             };
             // mREMOTE : connexion directe chiffrée.
             let pk = if crate::is_rustdesk() {

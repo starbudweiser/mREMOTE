@@ -339,6 +339,10 @@ pub fn set_peer_flutter_option(id: String, name: String, value: String) {
 #[inline]
 pub fn set_peer_option(id: String, name: String, value: String) {
     let mut c = PeerConfig::load(&id);
+    // mREMOTE : un appareil ajouté à la main doit avoir un système, sinon la liste l'efface.
+    if name == "mremote-added" && c.info.platform.is_empty() {
+        c.info.platform = "Mac OS".to_owned();
+    }
     if value.is_empty() {
         c.options.remove(&name);
     } else {
