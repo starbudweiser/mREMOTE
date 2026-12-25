@@ -322,6 +322,21 @@ fn judge(hosts: &HashMap<String, String>, peer: &str, identity: &str) -> Trust {
     }
 }
 
+/// Sans serveur, un identifiant RustDesk ne mène nulle part : un appareil trouvé sur le réseau est désigné
+/// par son adresse. Un nombre seul serait même lu comme une adresse IP d'Internet.
+pub fn lan_peer_id(announced: String, from: IpAddr) -> String {
+    if crate::is_rustdesk() {
+        announced
+    } else {
+        from.to_string()
+    }
+}
+
+/// Vrai si cette entrée de la découverte locale permet de joindre l'appareil (écarte les anciens identifiants).
+pub fn is_lan_id_usable(id: &str) -> bool {
+    crate::is_rustdesk() || id.parse::<IpAddr>().is_ok()
+}
+
 pub fn trust_of(peer: &str, identity: &[u8]) -> Trust {
     judge(&trusted_hosts(), peer, &crate::encode64(identity))
 }
@@ -382,6 +397,15 @@ mod tests {
         let (sk, pk) = identity();
         assert!(host_reply(b"\x0a\x04test", &sk, &pk).is_err());
         assert!(host_reply(b"", &sk, &pk).is_err());
+    }
+
+    #[test]
+    fn a_device_found_on_the_network_is_named_by_its_address() {
+        *hbb_common::config::APP_NAME.write().unwrap() = "mREMOTE".to_owned();
+        let from: IpAddr = "192.0.2.10".parse().unwrap();
+        assert_eq!(lan_peer_id("123456789".to_owned(), from), "192.0.2.10");
+        assert!(is_lan_id_usable("192.0.2.10"));
+        assert!(!is_lan_id_usable("123456789"));
     }
 
     #[test]

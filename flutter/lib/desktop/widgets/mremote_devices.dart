@@ -111,8 +111,13 @@ void showAddDeviceDialog() {
         return;
       }
       await bind.mainSetPeerOption(id: address, key: 'mremote-added', value: 'Y');
-      await bind.mainSetPeerAlias(id: address, alias: name.text.trim());
-      await bind.mainSetPeerOption(id: address, key: 'mremote-vpn', value: other);
+      // Un champ laissé vide ne doit pas effacer ce qu'un appareil déjà connu avait.
+      if (name.text.trim().isNotEmpty) {
+        await bind.mainSetPeerAlias(id: address, alias: name.text.trim());
+      }
+      if (other.isNotEmpty) {
+        await bind.mainSetPeerOption(id: address, key: 'mremote-vpn', value: other);
+      }
       if (favorite) {
         final favs = (await bind.mainGetFav()).toList();
         if (!favs.contains(address)) {

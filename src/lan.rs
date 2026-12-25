@@ -272,7 +272,7 @@ fn wait_response(
 
                             if local_mac.is_empty() && p.mac.is_empty() || local_mac != p.mac {
                                 allow_err!(tx.send(config::DiscoveryPeer {
-                                    id: p.id.clone(),
+                                    id: crate::mremote_pair::lan_peer_id(p.id.clone(), addr.ip()),
                                     ip_mac: HashMap::from([
                                         (addr.ip().to_string(), p.mac.clone(),)
                                     ]),
@@ -312,6 +312,7 @@ fn spawn_wait_responses(sockets: Vec<UdpSocket>) -> UnboundedReceiver<config::Di
 
 async fn handle_received_peers(mut rx: UnboundedReceiver<config::DiscoveryPeer>) -> ResultType<()> {
     let mut peers = config::LanPeers::load().peers;
+    peers.retain(|peer| crate::mremote_pair::is_lan_id_usable(&peer.id));
     peers.iter_mut().for_each(|peer| {
         peer.online = false;
     });
