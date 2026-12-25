@@ -248,6 +248,27 @@ impl<T: InvokeUiSession> Remote<T> {
                     self.handle_disconnected(round);
                     return;
                 }
+                // mREMOTE : première connexion, le code doit être confirmé avant tout envoi.
+                if !crate::is_rustdesk() {
+                    let address = self.handler.get_id();
+                    let identity = pk.clone().unwrap_or_default();
+                    let trust = crate::mremote_pair::trust_of(&address, &identity);
+                    if !is_secured
+                        || (trust != crate::mremote_pair::Trust::Known
+                            && !client::confirm_pairing(
+                                &self.handler,
+                                &mut self.receiver,
+                                &crate::mremote_pair::last_code(&address),
+                                trust == crate::mremote_pair::Trust::Changed,
+                            )
+                            .await)
+                    {
+                        self.send_close_reason(&mut peer, "").await;
+                        self.handle_disconnected(round);
+                        return;
+                    }
+                    crate::mremote_pair::remember(&address, &identity);
+                }
                 self.handler.update_direct(Some(direct));
                 if conn_type == ConnType::DEFAULT_CONN || conn_type == ConnType::VIEW_CAMERA {
                     self.handler

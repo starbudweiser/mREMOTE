@@ -839,5 +839,12 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("mremote_enter_ip", "Inserisci un indirizzo IP"),
         ("Local network", "Rete locale"),
         ("IP Address", "Indirizzo IP"),
+        ("mremote_pair_title", "Controlli il codice di abbinamento"),
+        ("mremote_pair_tip", "Codice: {}\nDeve coincidere con quello mostrato sull’altro computer. Altrimenti disconnetta."),
+        ("mremote_pair_changed_tip", "Attenzione: questo indirizzo risponde ora con un’altra chiave.\nCodice: {}\nContinui solo se mREMOTE vi è stato reinstallato e il codice coincide."),
+        ("mremote_same_code", "Coincidono"),
+        ("mremote_pair_code", "Codice di abbinamento per"),
+        ("mremote_pair_first", "Si connetta prima normalmente a questo computer per abbinarlo."),
+        ("mremote_pair_refused", "Lo scambio sicuro non è riuscito. Entrambi i computer devono usare mREMOTE."),
    ].iter().cloned().collect();
 }

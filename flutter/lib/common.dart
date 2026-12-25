@@ -1185,7 +1185,8 @@ void msgBox(SessionID sessionId, String type, String title, String text,
     VoidCallback? onSubmit,
     int? submitTimeout}) {
   dialogManager.dismissAll();
-  if (type.contains('insecure-connection')) {
+  final isPairing = type.contains('mremote-pair');
+  if (type.contains('insecure-connection') || isPairing) {
     Future<void> closeSession() async {
       await bind.sessionSetCommon(
         sessionId: sessionId,
@@ -1213,7 +1214,7 @@ void msgBox(SessionID sessionId, String type, String title, String text,
         content: SelectionArea(child: msgboxContent(type, title, text)),
         actions: [
           dialogButton(
-            'Continue',
+            isPairing ? 'mremote_same_code' : 'Continue',
             onPressed: continueSession,
             isOutline: true,
           ),

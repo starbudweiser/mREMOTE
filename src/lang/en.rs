@@ -299,5 +299,12 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("mremote_desk_tip", "Reach this computer with one of these addresses and the password below."),
         ("mremote_ready", "Ready to receive on port 21118"),
         ("mremote_enter_ip", "Enter an IP address"),
+        ("mremote_pair_title", "Check the pairing code"),
+        ("mremote_pair_tip", "Code: {}\nIt must match the code shown on the other computer. If it differs, disconnect."),
+        ("mremote_pair_changed_tip", "Warning: this address now answers with a different key.\nCode: {}\nContinue only if you reinstalled mREMOTE there and the code matches."),
+        ("mremote_same_code", "Codes match"),
+        ("mremote_pair_code", "Pairing code for"),
+        ("mremote_pair_first", "Connect to this computer once normally to pair it first."),
+        ("mremote_pair_refused", "The secure exchange failed. Both computers need mREMOTE."),
     ].iter().cloned().collect();
 }

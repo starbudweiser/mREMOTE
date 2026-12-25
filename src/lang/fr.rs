@@ -839,5 +839,12 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("mremote_enter_ip", "Saisissez une adresse IP"),
         ("Local network", "Réseau local"),
         ("IP Address", "Adresse IP"),
+        ("mremote_pair_title", "Vérifiez le code de jumelage"),
+        ("mremote_pair_tip", "Code : {}\nIl doit être identique à celui affiché sur l’autre ordinateur. Sinon, déconnectez."),
+        ("mremote_pair_changed_tip", "Attention : cette adresse répond maintenant avec une autre clé.\nCode : {}\nContinuez seulement si mREMOTE y a été réinstallé et si le code est identique."),
+        ("mremote_same_code", "Codes identiques"),
+        ("mremote_pair_code", "Code de jumelage pour"),
+        ("mremote_pair_first", "Connectez-vous d’abord normalement à cet ordinateur pour le jumeler."),
+        ("mremote_pair_refused", "L’échange sécurisé a échoué. Les deux ordinateurs doivent utiliser mREMOTE."),
     ].iter().cloned().collect();
 }

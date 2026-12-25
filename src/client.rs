@@ -437,33 +437,20 @@ impl Client {
             bail!("Incoming only mode");
         }
         // to-do: remember the port for each peer, so that we can retry easier
-        if hbb_common::is_ip_str(peer) {
-            return Ok((
-                (
-                    connect_tcp_local(check_port(peer, RELAY_PORT + 1), None, CONNECT_TIMEOUT)
-                        .await?,
-                    true,
-                    None,
-                    None,
-                    "TCP",
-                ),
-                (0, "".to_owned()),
-                false,
-            ));
-        }
-        // Allow connect to {domain}:{port}
-        if hbb_common::is_domain_port_str(peer) {
-            return Ok((
-                (
-                    connect_tcp_local(peer, None, CONNECT_TIMEOUT).await?,
-                    true,
-                    None,
-                    None,
-                    "TCP",
-                ),
-                (0, "".to_owned()),
-                false,
-            ));
+        if hbb_common::is_ip_str(peer) || hbb_common::is_domain_port_str(peer) {
+            let mut conn = if hbb_common::is_ip_str(peer) {
+                connect_tcp_local(check_port(peer, RELAY_PORT + 1), None, CONNECT_TIMEOUT).await?
+            } else {
+                // Allow connect to {domain}:{port}
+                connect_tcp_local(peer, None, CONNECT_TIMEOUT).await?
+            };
+            // mREMOTE : connexion directe chiffrée.
+            let pk = if crate::is_rustdesk() {
+                None
+            } else {
+                Some(crate::mremote_pair::client(&mut conn, peer).await?)
+            };
+            return Ok(((conn, true, pk, None, "TCP"), (0, "".to_owned()), false));
         }
 
         let other_server = interface.get_lch().read().unwrap().other_server.clone();
@@ -5078,6 +5065,35 @@ pub async fn confirm_insecure_connection(
         "insecure-connection-nocancel-hasclose",
         "Insecure Connection",
         "conn-e2ee-unavailable-tip",
+        "",
+    );
+    while let Some(data) = receiver.recv().await {
+        match data {
+            Data::ContinueInsecureConnection => return true,
+            Data::RejectInsecureConnection => return false,
+            Data::Close => return false,
+            _ => {}
+        }
+    }
+    false
+}
+
+/// mREMOTE : attend que l'utilisateur confirme le code affiché sur les deux machines.
+pub async fn confirm_pairing(
+    interface: &impl Interface,
+    receiver: &mut UnboundedReceiver<Data>,
+    code: &str,
+    changed: bool,
+) -> bool {
+    let tip = if changed {
+        "mremote_pair_changed_tip"
+    } else {
+        "mremote_pair_tip"
+    };
+    interface.msgbox(
+        "mremote-pair-nocancel-hasclose",
+        "mremote_pair_title",
+        &format!("{tip} {{{code}}}"),
         "",
     );
     while let Some(data) = receiver.recv().await {

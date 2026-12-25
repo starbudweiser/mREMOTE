@@ -179,6 +179,13 @@ async fn connect_and_login(
         Client::start(id, key, token, conn_type, interface.clone()).await?;
     let mut trust = crate::trusted_devices::client::Session::new(
         &interface.get_lch().read().unwrap(), stream.is_secured(), pk.as_deref())?;
+    // mREMOTE : un tunnel ne jumelle pas ; il faut d'abord une connexion ordinaire.
+    if !crate::is_rustdesk()
+        && crate::mremote_pair::trust_of(id, pk.as_deref().unwrap_or_default())
+            != crate::mremote_pair::Trust::Known
+    {
+        hbb_common::bail!("mremote_pair_first");
+    }
     interface.update_direct(Some(direct));
     if !stream.is_secured() && !crate::common::is_direct_ip_access(id) {
         if !confirm_insecure_connection(&interface, ui_receiver).await {
@@ -432,6 +439,13 @@ async fn connect_and_login_mux(
         Client::start(id, key, token, conn_type, interface.clone()).await?;
     let mut trust = crate::trusted_devices::client::Session::new(
         &interface.get_lch().read().unwrap(), stream.is_secured(), pk.as_deref())?;
+    // mREMOTE : un tunnel ne jumelle pas ; il faut d'abord une connexion ordinaire.
+    if !crate::is_rustdesk()
+        && crate::mremote_pair::trust_of(id, pk.as_deref().unwrap_or_default())
+            != crate::mremote_pair::Trust::Known
+    {
+        hbb_common::bail!("mremote_pair_first");
+    }
     interface.update_direct(Some(direct));
     if !stream.is_secured() && !crate::common::is_direct_ip_access(id) {
         if !confirm_insecure_connection(&interface, ui_receiver).await {

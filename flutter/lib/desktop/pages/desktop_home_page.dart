@@ -92,6 +92,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
       buildTip(context),
       if (!isOutgoingOnly) buildIDBoard(context),
       if (!isOutgoingOnly) buildPasswordBoard(context),
+      if (!isOutgoingOnly) buildPairingCode(context),
       FutureBuilder<Widget>(
         future: Future.value(
             Obx(() => buildHelpCards(stateGlobal.updateUrl.value))),
@@ -240,6 +241,34 @@ class _DesktopHomePageState extends State<DesktopHomePage>
         ],
       ),
     );
+  }
+
+  // mREMOTE : « code|adresse|heure », publié par la machine contrôlée pendant deux minutes.
+  String _pairing = '';
+
+  Widget buildPairingCode(BuildContext context) {
+    final parts = _pairing.split('|');
+    if (parts.length != 3) return const SizedBox();
+    final color = Theme.of(context).textTheme.titleLarge?.color;
+    return Container(
+      margin: const EdgeInsets.only(left: 20, right: 11, top: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('${translate('mremote_pair_code')} ${parts[1]}',
+              style: TextStyle(fontSize: 11, color: color?.withOpacity(0.5))),
+          SelectableText(parts[0], style: const TextStyle(fontSize: 22)),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _refreshPairing() async {
+    var value = await bind.mainGetOption(key: 'mremote-pairing');
+    final parts = value.split('|');
+    final at = parts.length == 3 ? int.tryParse(parts[2]) ?? 0 : 0;
+    if (DateTime.now().millisecondsSinceEpoch ~/ 1000 - at > 120) value = '';
+    if (value != _pairing && mounted) setState(() => _pairing = value);
   }
 
   Widget buildPopupMenu(BuildContext context) {
@@ -717,6 +746,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
     super.initState();
     _updateTimer = periodic_immediate(const Duration(seconds: 1), () async {
       await gFFI.serverModel.fetchID();
+      await _refreshPairing();
       final error = await bind.mainGetError();
       if (systemError != error) {
         systemError = error;
