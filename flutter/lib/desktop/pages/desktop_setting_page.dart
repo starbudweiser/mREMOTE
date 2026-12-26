@@ -1,3 +1,4 @@
+import 'package:flutter_hbb/desktop/widgets/mremote_launch_at_login.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -415,6 +416,7 @@ class _GeneralState extends State<_General> {
     return ListView(
       controller: scrollController,
       children: [
+        if (!isWeb && isMacOS) launchAtLogin(),
         if (!isWeb) service(),
         theme(),
         _Card(title: 'Language', children: [language()]),
@@ -426,6 +428,24 @@ class _GeneralState extends State<_General> {
         if (!bind.isIncomingOnly()) keyboardShortcuts(),
       ],
     ).marginOnly(bottom: _kListViewBottomMargin);
+  }
+
+  Widget launchAtLogin() {
+    return StatefulBuilder(builder: (context, setLocalState) {
+      return _Card(title: 'mremote_startup', children: [
+        _OptionCheckBox(
+          context,
+          'mremote_launch_at_login',
+          'mremote-launch-at-login',
+          isServer: false,
+          optGetter: launchAtLoginEnabled,
+          optSetter: (_, v) async {
+            await setLaunchAtLogin(v);
+            setLocalState(() {});
+          },
+        ),
+      ]);
+    });
   }
 
   Widget keyboardShortcuts() {
@@ -2661,20 +2681,30 @@ class _AboutState extends State<_About> {
               SelectionArea(
                   child: Text('${translate('ID')}: $myId')
                       .marginSymmetric(vertical: 4.0)),
+              if (bind.mainGetAppNameSync() == 'RustDesk')
+                InkWell(
+                    onTap: () {
+                      launchUrlString('https://rustdesk.com/privacy.html');
+                    },
+                    child: Text(
+                      translate('Privacy Statement'),
+                      style: linkStyle,
+                    ).marginSymmetric(vertical: 4.0)),
+              if (bind.mainGetAppNameSync() == 'RustDesk')
+                InkWell(
+                    onTap: () {
+                      launchUrlString('https://rustdesk.com');
+                    },
+                    child: Text(
+                      translate('Website'),
+                      style: linkStyle,
+                    ).marginSymmetric(vertical: 4.0)),
               InkWell(
                   onTap: () {
-                    launchUrlString('https://rustdesk.com/privacy.html');
+                    launchUrlString('https://github.com/rustdesk/rustdesk');
                   },
                   child: Text(
-                    translate('Privacy Statement'),
-                    style: linkStyle,
-                  ).marginSymmetric(vertical: 4.0)),
-              InkWell(
-                  onTap: () {
-                    launchUrlString('https://rustdesk.com');
-                  },
-                  child: Text(
-                    translate('Website'),
+                    '${translate('mremote_based_on')} RustDesk (AGPL-3.0)',
                     style: linkStyle,
                   ).marginSymmetric(vertical: 4.0)),
               Container(
@@ -2689,7 +2719,9 @@ class _AboutState extends State<_About> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Copyright © ${DateTime.now().toString().substring(0, 4)} Purslane Tech Pte. Ltd.\n$license',
+                            bind.mainGetAppNameSync() == 'RustDesk'
+                                ? 'Copyright © ${DateTime.now().toString().substring(0, 4)} Purslane Tech Pte. Ltd.\n$license'
+                                : '${translate('mremote_personal_app')}\n$license',
                             style: const TextStyle(color: Colors.white),
                           ),
                           Text(

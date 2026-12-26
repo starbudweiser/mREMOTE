@@ -866,5 +866,9 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("mremote_add_error", "Saisissez une adresse sans espace."),
         ("mremote_online", "En ligne"),
         ("mremote_offline", "Éteint"),
+        ("mremote_based_on", "Basé sur"),
+        ("mremote_personal_app", "Une application personnelle de Stéphan Le Gac, pour son usage."),
+        ("mremote_startup", "Démarrage"),
+        ("mremote_launch_at_login", "Ouvrir au démarrage"),
     ].iter().cloned().collect();
 }

@@ -2544,6 +2544,10 @@ pub fn load_custom_client() {
         .write()
         .unwrap()
         .insert("hide-server-settings".to_owned(), "Y".to_owned());
+    config::BUILTIN_SETTINGS
+        .write()
+        .unwrap()
+        .insert("hide-remote-printer-settings".to_owned(), "Y".to_owned());
     for key in ["disable-account", "disable-ab"] {
         config::HARD_SETTINGS
             .write()
