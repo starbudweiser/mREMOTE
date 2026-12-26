@@ -1,0 +1,14 @@
+{
+  "nom": "mREMOTE",
+  "lettre": 0,
+  "accent": "#b0480f",
+  "version": "1.5.5",
+  "date": ["26 décembre 2026", "December 26, 2026"],
+  "collection": "DESKTOP MAC TOOLKIT",
+  "auteurs": "Starbudweiser & Claude Code, via RustDesk",
+  "licence": "AGPL-3.0",
+  "icone": "../img/icone.png",
+  "img": "../img",
+  "sortie": "..",
+  "documents": ["presentation", "guide"]
+}
