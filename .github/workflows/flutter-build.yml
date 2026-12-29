@@ -121,9 +121,6 @@ jobs:
     needs: [validate-update-metadata-keys]
     runs-on: ubuntu-latest
 
-    permissions:
-      contents: write
-
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
@@ -146,8 +143,9 @@ jobs:
             -o cyclonedx-json=rustdesk.sbom.json
 
       - name: Publish Release
+        # mREMOTE : pas de publication de release sur un fork perso.
         uses: softprops/action-gh-release@de2c0eb89ae2a093876385947365aca7b0e5f844 # v1
-        if: env.UPLOAD_ARTIFACT == 'true'
+        if: env.UPLOAD_ARTIFACT == 'true' && github.repository == 'rustdesk/rustdesk'
         with:
           prerelease: true
           tag_name: ${{ env.TAG_NAME }}
@@ -1296,9 +1294,6 @@ jobs:
     concurrency:
       group: signed-update-${{ inputs.upload-tag }}
       cancel-in-progress: false
-    permissions:
-      # Required to inspect and publish signed release assets for the target tag.
-      contents: write
     steps:
       - name: Refuse to replace published update metadata
         shell: bash
