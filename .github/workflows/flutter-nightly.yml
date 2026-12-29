@@ -1,9 +1,11 @@
 name: Flutter Nightly Build
 
 on:
-  schedule:
-    # schedule build every night
-    - cron: "0 0 * * *"
+  # mREMOTE : ce workflow déclenche toute la matrice de build de RustDesk
+  # (Windows, macOS, Android, Linux, sciter, web...), bien plus que ce que
+  # mREMOTE construit. Toute la matrice dépasse la limite de jobs de GitHub
+  # pour un run planifié ("startup_failure", 0 job). Mac se fait en local ;
+  # ce workflow reste disponible à la demande seulement.
   workflow_dispatch:
 
 jobs:
