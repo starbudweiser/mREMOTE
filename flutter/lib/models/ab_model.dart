@@ -71,7 +71,6 @@ class AbModel {
   var _cacheLoadOnceFlag = false;
   var _pulledOnce = false;
   var listInitialized = false;
-  var _maxPeerOneAb = 0;
 
   late final Peers peersModel;
 
@@ -152,9 +151,6 @@ class AbModel {
           return;
         }
         legacyMode.value = _personalAbGuid == null;
-        if (!legacyMode.value && _maxPeerOneAb == 0) {
-          await _getAbSettings(quiet: quiet);
-        }
         if (_personalAbGuid != null) {
           debugPrint("pull ab list");
           List<AbProfile> abProfiles = List.empty(growable: true);
@@ -225,36 +221,6 @@ class AbModel {
     if (statusCode == 401) {
       gFFI.userModel.reset(resetOther: true);
     }
-  }
-
-  Future<bool> _getAbSettings({required bool quiet}) async {
-    int? statusCode;
-    try {
-      final api = "${await bind.mainGetApiServer()}/api/ab/settings";
-      var headers = getHttpHeaders();
-      headers['Content-Type'] = "application/json";
-      _setEmptyBody(headers);
-      final resp = await http.post(Uri.parse(api), headers: headers);
-      statusCode = resp.statusCode;
-      if (statusCode == 404) {
-        debugPrint("HTTP 404, api server doesn't support shared address book");
-        return false;
-      }
-      Map<String, dynamic> json =
-          _jsonDecodeRespMap(decode_http_response(resp), resp.statusCode);
-      if (json.containsKey('error')) {
-        throw json['error'];
-      }
-      if (statusCode != 200) {
-        throw 'HTTP $statusCode';
-      }
-      _maxPeerOneAb = json['max_peer_one_ab'] ?? 0;
-      return true;
-    } catch (err) {
-      debugPrint('get ab settings err: ${err.toString()}');
-      _setListPullError(err, quiet: quiet, statusCode: statusCode);
-    }
-    return false;
   }
 
   /// Loads `/api/ab/personal`.
@@ -971,9 +937,6 @@ abstract class BaseAb {
 
 class LegacyAb extends BaseAb {
   bool get emtpy => peers.isEmpty && tags.isEmpty;
-  // licensedDevices is obtained from personal ab, shared ab restrict it in server
-  var licensedDevices = 0;
-
   LegacyAb();
 
   @override
@@ -996,7 +959,7 @@ class LegacyAb extends BaseAb {
 
   @override
   bool isFull() {
-    return licensedDevices > 0 && peers.length >= licensedDevices;
+    return false;
   }
 
   @override
@@ -1026,10 +989,6 @@ class LegacyAb extends BaseAb {
         if (json.containsKey('error')) {
           throw json['error'];
         } else if (json.containsKey('data')) {
-          try {
-            licensedDevices = json['licensed_devices'];
-            // ignore: empty_catches
-          } catch (e) {}
           final data = jsonDecode(json['data']);
           if (data != null) {
             _deserialize(data);
@@ -1336,9 +1295,6 @@ class LegacyAb extends BaseAb {
         peers.add(Peer.fromJson(peer));
       }
     }
-    if (isFull()) {
-      peers.removeRange(licensedDevices, peers.length);
-    }
     // restore online
     peers
         .where((e) => oldOnlineIDs.contains(e.id))
@@ -1385,8 +1341,7 @@ class Ab extends BaseAb {
 
   @override
   bool isFull() {
-    return gFFI.abModel._maxPeerOneAb > 0 &&
-        peers.length >= gFFI.abModel._maxPeerOneAb;
+    return false;
   }
 
   @override
