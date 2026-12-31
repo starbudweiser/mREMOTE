@@ -16,5 +16,8 @@ gsed -i -e "s/MACOSX_DEPLOYMENT_TARGET\=[0-9]*.[0-9]*/MACOSX_DEPLOYMENT_TARGET=1
 gsed -i -e "s/platform :osx, '.*'/platform :osx, '12.3'/" flutter/macos/Podfile
 gsed -i -e "s/MACOSX_DEPLOYMENT_TARGET = [0-9]*.[0-9]*;/MACOSX_DEPLOYMENT_TARGET = 12.3;/" flutter/macos/Runner.xcodeproj/project.pbxproj
 python3 build.py --flutter --hwcodec --unix-file-copy-paste --screencapturekit
+# Le catalogue garde le fond orange quand macOS affiche les icônes en sombre (l'icns seul passe au noir).
+[ -f flutter/macos/catalogue/compile/Assets.car ] || flutter/macos/catalogue/make_car.sh
+cp flutter/macos/catalogue/compile/Assets.car flutter/build/macos/Build/Products/Release/mREMOTE.app/Contents/Resources/
 # Signature Developer ID : sans elle, les bibliothèques sont refusées au lancement.
 "/Volumes/OWC 6To/TAF/DEV/_TOOLS/sign_app.sh" flutter/build/macos/Build/Products/Release/mREMOTE.app
